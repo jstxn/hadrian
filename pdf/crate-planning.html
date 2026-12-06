@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crate planning: process and idea</title>
+<style>
+  @page {
+    size: Letter;
+    margin: 0.6in 0.7in 0.7in;
+    @bottom-right { content: counter(page) " / " counter(pages); font: 8pt "Noto Sans", sans-serif; color: #7a828c; }
+    @bottom-left { content: "Crate planning: process and idea"; font: 8pt "Noto Sans", sans-serif; color: #7a828c; }
+  }
+  :root {
+    --ink: #1d2430; --muted: #5b6573; --line: #dcdfe4; --accent: #9a5b1e; --soft: #f6f1ea;
+  }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
+  body { font: 10pt/1.5 "Noto Sans", "Liberation Sans", sans-serif; color: var(--ink); margin: 0; }
+  h1 { font-size: 24pt; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 6px; font-size: 10.5pt; }
+  .status { font-size: 8.5pt; color: var(--muted); margin: 0 0 18px; }
+  h2 { font-size: 13pt; margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 1.5px solid var(--ink); break-after: avoid; }
+  h2 .n { color: var(--accent); margin-right: 6px; }
+  h3 { font-size: 10.5pt; margin: 14px 0 4px; break-after: avoid; }
+  p, ul, ol { margin: 6px 0; }
+  li { margin: 2px 0; }
+  figure { margin: 10px 0 14px; break-inside: avoid; }
+  figure svg { display: block; max-width: 100%; height: auto; }
+  figcaption { font-size: 8.5pt; color: var(--muted); margin-top: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 8px 0 12px; break-inside: avoid; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; background: #f3f4f6; }
+  code { font: 8.5pt "JetBrainsMono Nerd Font", "Liberation Mono", monospace; background: #f1f2f4; padding: 0 3px; border-radius: 3px; }
+  pre { font: 7.6pt/1.4 "JetBrainsMono Nerd Font", "Liberation Mono", monospace; background: #f7f8fa; border: 1px solid var(--line);
+        border-radius: 6px; padding: 10px 12px; break-inside: avoid; white-space: pre; margin: 8px 0 12px; }
+  .tag { display: inline-block; font-size: 7pt; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+         padding: 1px 6px; border-radius: 3px; background: #f1e4d3; color: var(--accent); vertical-align: 1px; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 8.5pt; color: var(--muted); margin-top: 6px; }
+  .legend i { display: inline-block; width: 14px; height: 9px; margin-right: 5px; vertical-align: -1px; border-radius: 2px; }
+  .pb { break-before: page; }
+  .row { display: flex; gap: 22px; align-items: flex-start; }
+  .row > * { flex: 1; }
+  .row > figure.fit { flex: 0 0 auto; width: min-content; }
+  figure.fit svg { max-width: none; }
+  .callout { background: var(--soft); border-left: 3px solid var(--accent); padding: 8px 12px; margin: 10px 0; font-size: 9.5pt; break-inside: avoid; }
+  ol.steps { padding-left: 18px; columns: 2; column-gap: 28px; font-size: 9.5pt; }
+  ol.steps li { break-inside: avoid; }
+
+  .mock { border: 1px solid #c9ced6; border-radius: 10px; overflow: hidden; break-inside: avoid; margin: 10px 0; }
+  .mock-bar { background: #eef0f3; padding: 7px 12px; font-size: 8.5pt; color: var(--muted); border-bottom: 1px solid #dde1e6; }
+  .mock-bar b { margin-right: 8px; letter-spacing: 2px; color: #b5bcc5; }
+  .mock-body { padding: 14px 18px 16px; }
+  .mock-body h4 { margin: 0 0 10px; font-size: 12pt; }
+  .mock-grid { display: flex; gap: 22px; align-items: flex-start; }
+  .mock dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 4px 0 0; font-size: 9.5pt; }
+  .mock dt { color: var(--muted); }
+  .mock dd { margin: 0; font-weight: 600; }
+  .mock .note { margin-top: 12px; font-size: 9pt; background: #eef4fb; border: 1px solid #cfe0f3; color: #24507d; padding: 6px 10px; border-radius: 6px; }
+  .mock .btns { margin-top: 12px; display: flex; gap: 10px; }
+  .btn { font-size: 9pt; padding: 6px 12px; border-radius: 6px; border: 1px solid #c9ced6; }
+  .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  @page preview { size: Letter landscape; }
+  .visual-examples { page: preview; break-before: page; }
+  .visual-examples h2 { margin-top: 0; }
+  .visual-examples figure { margin: 12px 0 0; }
+  .visual-examples figure + figure { break-before: page; }
+  .visual-examples img { display: block; width: 100%; height: auto; max-height: 6.05in; object-fit: contain; }
+</style>
+</head>
+<body>
+
+<h1>Crate planning: process and idea</h1>
+<p class="sub">From a client's part to a packed crate, using a slotted-grid box and a catalog of pre-made pieces.</p>
+<p class="status">Research draft, 2026-11-24. Sizes stay broad for now: boxes and pieces come in varied sizes that all fit one grid. The box sizes, piece ids and 4 in pitch shown are examples. Drawings marked "to scale" use the sample part sizes from <code>parts.json</code>.</p>
+
+<h2><span class="n">1</span>The idea</h2>
+<p>Every box we pack in has <b>slotted walls on a fixed grid</b>. Pre-made <b>slides, cradles and blocks</b> come from a catalog and
+drop into those slots. They come in <b>varied sizes and materials</b> (wood to separate, foam to protect), and every one fits the grid. When a client sends us a part, the app turns it into a <b>pack plan</b>: which box to use, which pieces go in
+which slots, and where each part sits. The same plan does three jobs:</p>
+<ul>
+  <li>tells a packer, person or machine, exactly what to do</li>
+  <li>shows the client how their part is protected and what shipping it takes</li>
+  <li>warns the client early when a part runs into our limits</li>
+</ul>
+
+<h2><span class="n">2</span>Who's involved</h2>
+<table>
+  <tr><th style="width:24%">Who</th><th>Role</th></tr>
+  <tr><td><b>Client</b></td><td>Requests the part. Sends the model file, the dimensions and the quantity. Sees the plan.</td></tr>
+  <tr><td><b>App</b> (layout engine)</td><td>The middle piece. Turns the part and the quantity into a pack plan.</td></tr>
+  <tr><td><b>Packer</b></td><td>A person or a packing machine. Pulls the pieces and packs to the plan.</td></tr>
+  <tr><td><b>Packaging lead</b> <span class="tag">Proposed</span></td><td>Looks after the box sizes, the piece catalog and the layout guidelines.</td></tr>
+</table>
+
+<h2><span class="n">3</span>The process</h2>
+<figure>
+<svg viewBox="0 0 700 462" width="700" height="462" font-family="Noto Sans, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5b6573"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="230" height="462" rx="8" fill="#f6f1ea"/>
+  <rect x="235" y="0" width="230" height="462" rx="8" fill="#f3f4f6"/>
+  <rect x="470" y="0" width="230" height="462" rx="8" fill="#f6f1ea"/>
+  <g font-size="11" font-weight="700" fill="#5b6573" text-anchor="middle" letter-spacing=".06em">
+    <text x="115" y="24">CLIENT</text>
+    <text x="350" y="24">APP (LAYOUT ENGINE)</text>
+    <text x="585" y="24">PACKER (PERSON OR MACHINE)</text>
+  </g>
+  <g id="flow"></g>
+  <g fill="none" stroke="#5b6573" stroke-width="1.4" marker-end="url(#arr)">
+    <path d="M210,73 H253"/>
+    <path d="M350,98 V116"/>
+    <path d="M255,143 H212" stroke-dasharray="4 3"/>
+    <path d="M350,168 V186"/>
+    <path d="M350,238 V256"/>
+    <path d="M255,283 H115 V326"/>
+    <path d="M350,308 V326"/>
+    <path d="M445,353 H488"/>
+    <path d="M585,378 V396"/>
+  </g>
+</svg>
+<figcaption>Steps 1–9, from request to packed crate. The dashed arrow is the early warning: the client hears about our limits before any layout is drawn.</figcaption>
+</figure>
+<ol class="steps">
+  <li><b>Request.</b> The client sends the model file (GLB), the dimensions and the quantity.</li>
+  <li><b>Measure.</b> The app reads the part's size from the model and compares it with the dimensions entered. A mismatch usually means wrong units or a wrong up-axis.</li>
+  <li><b>Check limits.</b> The app compares the part with our box sizes and limits, and warns the client straight away.</li>
+  <li><b>Calculate.</b> The app picks the smallest stock box, places the parts on the grid and picks catalog pieces, following the guidelines in §6.</li>
+  <li><b>Draw.</b> The app renders the recommended layout as a top view.</li>
+  <li><b>Show.</b> The client sees the layout, the protection and the box count.</li>
+  <li><b>Hand off.</b> The app writes the pack plan as JSON (§7).</li>
+  <li><b>Pick.</b> The packer pulls the pieces on the pick list.</li>
+  <li><b>PACK!</b></li>
+</ol>
+
+<h2 class="pb"><span class="n">4</span>The box</h2>
+<p>Every stock box has the same build: a standard crate whose walls have vertical grooves on the inside at a fixed pitch (here
+4 in, about 100 mm). Only the inside size changes from one stock box to the next.</p>
+<div class="row">
+  <figure class="fit">
+    <svg id="emptyBox"></svg>
+    <figcaption>B40 from above, lid off, to scale. Grooves are numbered from the north-west corner.</figcaption>
+  </figure>
+  <div>
+    <figure>
+      <svg id="wallFace"></svg>
+      <figcaption>The inside face of one wall. Grooves run from the floor to the top edge and are open at the top, so pieces drop in from above.</figcaption>
+    </figure>
+    <figure>
+      <svg id="halfLap"></svg>
+      <figcaption>Where two boards cross, each has a notch half the board's height and one slides down onto the other.</figcaption>
+    </figure>
+  </div>
+</div>
+<h3>Board rules <span class="tag">Proposed</span></h3>
+<ul>
+  <li>Every slide or cradle spans wall to wall and sits in a groove at each end. No board has a loose end.</li>
+  <li>Where two boards cross, they interlock.</li>
+  <li>The grooves are made either by routing them into the wall panel or by screwing cleat strips to it. The strips are the default: they need only a saw and screws and leave the panel whole.</li>
+</ul>
+
+<h2><span class="n">5</span>The piece catalog</h2>
+<p>Every piece is pre-made and kept in stock, in <b>varied sizes and materials</b>. Each one has an <b>id</b>, and the id looks up the
+piece's type, material and dimensions. A plan refers to pieces by id only.</p>
+<div class="row">
+  <div>
+    <h3>Every piece fits the grid</h3>
+    <ul>
+      <li>Slides and cradles are as long as a box's inside size, a whole number of pitches, so they span wall to wall.</li>
+      <li>Their thickness fits a groove.</li>
+      <li>Height and cut shape vary with the job.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Materials by job</h3>
+    <table style="margin-top:4px">
+      <tr><th>Material</th><th>Job</th></tr>
+      <tr><td><b>Wood</b></td><td>Separate parts and carry load: dividers, cradles, blocks</td></tr>
+      <tr><td><b>Foam</b></td><td>Protect a finished surface: a liner slide next to a part</td></tr>
+    </table>
+  </div>
+</div>
+<figure>
+  <svg id="pieces"></svg>
+  <figcaption>Example pieces seen side-on, to scale with each other. The sizes show the shape of the catalog, not final sizes.</figcaption>
+</figure>
+<table>
+  <tr><th>Id</th><th>Type</th><th>Material</th><th>Size</th><th>Cut</th><th>Used for</th></tr>
+  <tr><td><code>a12</code></td><td>cradle</td><td>wood</td><td>12 in long × 4 in high</td><td>2 in round cut</td><td>small round parts (from the notes)</td></tr>
+  <tr><td><code>d40</code></td><td>divider</td><td>wood</td><td>40 in long × 4 in high</td><td>none</td><td>splitting a 40 in box</td></tr>
+  <tr><td><code>k2</code></td><td>block</td><td>wood</td><td>2 × 2 × 4 in</td><td>none</td><td>filling slack next to a part</td></tr>
+  <tr><td><code>f40</code></td><td>slide</td><td>foam</td><td>40 in long × 4 in high</td><td>none</td><td>lining a bay next to a finished surface</td></tr>
+</table>
+<div class="callout">The brief says the crate is all wood plus basic fasteners, and treats foam as disposable packing we don't have
+to model. So <b>the structure stays wood</b>, and foam slides are optional liners inside it.</div>
+
+<h2><span class="n">6</span>Layout guidelines <span class="tag">Proposed</span></h2>
+<table>
+  <tr><th style="width:18%">Goal</th><th>Rule</th></tr>
+  <tr><td><b>Protection</b></td><td>Parts touch only wood pieces, never each other. Round parts rest on at least two cradles. Any gap wider than a set amount gets a block, so nothing can shift. A finished surface that mustn't touch wood gets a foam slide.</td></tr>
+  <tr><td><b>Weight</b></td><td>Heavy parts go low and toward the middle. A box stays under the gross-weight limit for how it will be handled. If it would go over, the order splits into more boxes.</td></tr>
+  <tr><td><b>Fit</b></td><td>Use the smallest stock box first, then the fewest boxes. Turn a part 90° if that takes fewer cells.</td></tr>
+  <tr><td><b>Scope</b></td><td>One part type per plan, which is the brief's scope. The grid can hold mixed parts later (§8, layout C).</td></tr>
+</table>
+
+<h2 class="pb"><span class="n">7</span>Worked example: 4 housings</h2>
+<div class="row">
+  <figure class="fit">
+    <svg id="example"></svg>
+    <div class="legend">
+      <span><i style="background:#9c6a35"></i>d40 divider</span>
+      <span><i style="background:#5e3b1a"></i>k2 block</span>
+      <span><i style="background:#b5c1cc;border:1px solid #4a5561"></i>housing</span>
+    </div>
+  </figure>
+  <div>
+    <p>Four PART-003 housings, each 17.1 × 17.5 in and 11.8 kg, go into one <code>B40</code> box (inside size 40 × 40 × 12 in).</p>
+    <ul>
+      <li>Each housing takes 5 × 5 cells.</li>
+      <li>A <code>d40</code> in groove x5 and another in groove y5 split the box into four 20 in bays.</li>
+      <li>Each housing sits in a corner. A <code>k2</code> block on each of its two inner sides takes up the slack: the bay is
+          about 19.6 in clear.</li>
+      <li>Pick list: 2 × <code>d40</code>, 8 × <code>k2</code>. The parts weigh 47.2 kg.</li>
+    </ul>
+    <p style="font-size:8.5pt;color:#5b6573">To scale. North is up, and cell [0, 0] is the north-west corner.</p>
+  </div>
+</div>
+
+<h3>The pack plan</h3>
+<pre>{
+  "partId": "PART-003",
+  "quantity": 4,
+  "units": { "length": "in", "mass": "kg" },
+  "boxCount": 1,
+  "boxes": [
+    {
+      "box": 1,
+      "boxType": "B40",
+      "insideSize": [40, 40, 12],
+      "partCount": 4,
+      "partsMass": 47.2,
+      "layout": {
+        "pitch": 4,
+        "grid": {
+          "x": { "5": "d40" },
+          "y": { "5": "d40" }
+        },
+        "parts": [
+          { "cell": [0, 0], "cells": [5, 5], "rotationDeg": 0, "blocks": { "E": "k2", "S": "k2" } },
+          { "cell": [5, 0], "cells": [5, 5], "rotationDeg": 0, "blocks": { "W": "k2", "S": "k2" } },
+          { "cell": [0, 5], "cells": [5, 5], "rotationDeg": 0, "blocks": { "E": "k2", "N": "k2" } },
+          { "cell": [5, 5], "cells": [5, 5], "rotationDeg": 0, "blocks": { "W": "k2", "N": "k2" } }
+        ]
+      }
+    }
+  ],
+  "pickList": { "d40": 2, "k2": 8 },
+  "warnings": []
+}</pre>
+<table>
+  <tr><th style="width:26%">Field</th><th>Meaning</th></tr>
+  <tr><td><code>partId</code>, <code>quantity</code></td><td>The part and how many copies. One part type per plan.</td></tr>
+  <tr><td><code>units</code></td><td>Declared once, so no number needs a unit suffix.</td></tr>
+  <tr><td><code>boxCount</code></td><td>How many boxes the order takes. Always equals the number of entries in <code>boxes</code>.</td></tr>
+  <tr><td><code>boxes[].boxType</code></td><td>A stock box from the box catalog.</td></tr>
+  <tr><td><code>layout.grid.x</code></td><td>Groove number, counted from the west wall → the id of the board that runs north–south in it. Empty grooves are left out.</td></tr>
+  <tr><td><code>layout.grid.y</code></td><td>The same, counted from the north wall, for boards that run east–west.</td></tr>
+  <tr><td><code>parts[].cell</code>, <code>cells</code></td><td>The part's north-west cell and its footprint in cells.</td></tr>
+  <tr><td><code>parts[].blocks</code></td><td>For each side of the part, the block that fills its slack.</td></tr>
+  <tr><td><code>pickList</code></td><td>Every piece to pull for the whole order, with counts.</td></tr>
+  <tr><td><code>warnings</code></td><td>Limits the client and the packer should know about (§9).</td></tr>
+</table>
+
+<h2 class="pb"><span class="n">8</span>More layouts on the same grid</h2>
+<figure>
+  <svg id="layoutA"></svg>
+  <figcaption><b>A) 3 shafts</b>, to scale, in a 64 × 24 in box. Three cradles, each with three round cuts, and nothing else. The cradles stop the shafts rolling and keep them apart.</figcaption>
+</figure>
+<figure>
+  <svg id="layoutC"></svg>
+  <figcaption><b>C) Mixed, for later: 1 shaft, 2 housings and 2 brackets</b>, to scale, in a 64 × 28 in box. Each crosswise board is
+  one catalog piece: a cradle in the shaft bay (orange) and a divider below the long board (brown).</figcaption>
+</figure>
+<div class="legend">
+  <span><i style="background:#9c6a35"></i>divider</span>
+  <span><i style="background:#e0912a"></i>cradle</span>
+  <span><i style="background:#5e3b1a"></i>block</span>
+  <span><i style="background:#8b97a4;border:1px solid #4a5561"></i>steel part</span>
+  <span><i style="background:#b5c1cc;border:1px solid #4a5561"></i>aluminum part</span>
+</div>
+
+<h2 class="pb"><span class="n">9</span>What the client sees</h2>
+<div class="mock">
+  <div class="mock-bar"><b>●●●</b>Crate plan</div>
+  <div class="mock-body">
+    <h4>PART-003 housing × 4</h4>
+    <div class="mock-grid">
+      <svg id="mini"></svg>
+      <dl>
+        <dt>Boxes</dt><dd>1 × B40</dd>
+        <dt>Inside</dt><dd>40 × 40 × 12 in</dd>
+        <dt>Parts</dt><dd>47.2 kg</dd>
+        <dt>Pieces</dt><dd>2 × d40, 8 × k2</dd>
+        <dt>Protection</dt><dd>Each housing blocked on all four sides</dd>
+      </dl>
+    </div>
+    <div class="note">A 5th housing would need a second box.</div>
+    <div class="btns"><span class="btn primary">Download pack plan (JSON)</span><span class="btn">Print pack sheet</span></div>
+  </div>
+</div>
+<p>The app tells the client about limits as soon as it knows:</p>
+<ul>
+  <li>The part is bigger than our largest box.</li>
+  <li>The quantity needs more than one box.</li>
+  <li>The dimensions entered don't match the model (wrong units or axis?).</li>
+  <li>A box would go over the weight limit.</li>
+  <li>No cradle in the catalog fits a round part.</li>
+  <li>A part sits badly on the grid and needs a lot of blocks.</li>
+</ul>
+
+<h2><span class="n">10</span>What the packer gets</h2>
+<div class="row">
+  <div>
+    <h3>Machine</h3>
+    <p>The pack-plan JSON from §7.</p>
+  </div>
+  <div>
+    <h3>Person: a printed pack sheet</h3>
+    <p>The same plan as a sheet: the top view, the pick list and these steps.</p>
+    <ol>
+      <li>Get a <code>B40</code> box.</li>
+      <li>Pull 2 × <code>d40</code> and 8 × <code>k2</code>.</li>
+      <li>Drop a <code>d40</code> into groove x5, then the other into groove y5 so the two interlock.</li>
+      <li>Set a housing in each corner.</li>
+      <li>Fit the <code>k2</code> blocks on the sides listed.</li>
+      <li>Lid on. <b>PACK!</b></li>
+    </ol>
+  </div>
+</div>
+
+<h2><span class="n">11</span>Open questions</h2>
+<p>Sizes stay open on purpose while we research: box sizes, piece sizes, the pitch and the weight limits. The examples in this
+document show the shape of the system, not final numbers.</p>
+<ol>
+  <li><b>Crossing notches.</b> Cut them at every grid line (any board crosses any other, but every board is weaker), or make catalog variants with notches only where needed?</li>
+  <li><b>How blocks are held:</b> screwed down, or keyed into a floor grid?</li>
+  <li><b>Units.</b> Wood in inches and parts in mm as supplied? The plan declares its units either way.</li>
+  <li><b>Reuse.</b> Do boxes and pieces come back?</li>
+  <li><b>The packing machine.</b> What does it accept? The pack-plan JSON is our side of that contract.</li>
+</ol>
+
+<section class="visual-examples" aria-labelledby="visualization-examples">
+  <h2 id="visualization-examples"><span class="n">12</span>Visualization Examples</h2>
+  <p>These images are previews. The crate designs, dimensions and packing layouts are not final.</p>
+  <figure>
+    <img src="../visuals/crate-and-catalog-blueprint.png" alt="Section through a divider seated between two wall cleats, with drawings of the catalog pieces.">
+    <figcaption>Slot joint and catalog pieces.</figcaption>
+  </figure>
+  <figure>
+    <img src="../visuals/shaft-crate-3d.png" alt="Three shafts rest on three shared wooden cradles seated in opposing wall grooves.">
+    <figcaption>Three-shaft crate. Design preview.</figcaption>
+  </figure>
+  <figure>
+    <img src="../visuals/housing-crate-3d.png" alt="Four housings sit in bays formed by two crossing dividers, with two spacer blocks per housing.">
+    <figcaption>Four-housing crate. Design preview.</figcaption>
+  </figure>
+  <figure>
+    <img src="../visuals/packing-layouts-blueprint.png" alt="Top views of the shaft, housing and mixed-part layouts showing board positions in each crate.">
+    <figcaption>Top views of all three packing layouts. Design preview.</figcaption>
+  </figure>
+  <figure>
+    <img src="../visuals/mixed-crate-3d.png" alt="One shaft, one housing and two brackets share a crate with boards that act as both cradles and dividers.">
+    <figcaption>Mixed-parts crate. Preview of a future layout.</figcaption>
+  </figure>
+</section>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const C = { wall: '#c79a5c', floor: '#f6ead6', divider: '#9c6a35', cradle: '#e0912a', block: '#5e3b1a',
+            steel: '#8b97a4', alu: '#b5c1cc', ink: '#1d2430', muted: '#5b6573' };
+const T = 0.75, GD = 0.5, WALL = 1.5, K = 2;  // board thickness, groove depth, wall, k2 block size (in)
+
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+// Top view of a grooved box. All coordinates in inches; o.s = px per inch.
+function crate(id, o) {
+  const svg = document.getElementById(id), s = o.s, W = o.w, H = o.h, P = o.pitch || 4;
+  const [pt, pr, pb, pl] = o.pad || [1, 1, 1, 1];
+  const x0 = -WALL - pl, y0 = -WALL - pt, vw = W + 2 * WALL + pl + pr, vh = H + 2 * WALL + pt + pb;
+  svg.setAttribute('viewBox', `${x0} ${y0} ${vw} ${vh}`);
+  svg.setAttribute('width', vw * s); svg.setAttribute('height', vh * s);
+  svg.setAttribute('font-family', 'Noto Sans, sans-serif');
+  const fs = 10 / s;
+  el('rect', { x: -WALL, y: -WALL, width: W + 2 * WALL, height: H + 2 * WALL, fill: C.wall }, svg);
+  el('rect', { x: 0, y: 0, width: W, height: H, fill: C.floor }, svg);
+  for (let i = 1; i * P < W; i++) {
+    el('rect', { x: i * P - T / 2, y: -GD, width: T, height: GD, fill: C.floor }, svg);
+    el('rect', { x: i * P - T / 2, y: H, width: T, height: GD, fill: C.floor }, svg);
+    if (o.numbers) el('text', { x: i * P, y: -WALL - 0.5, 'text-anchor': 'middle', 'font-size': fs * 0.85, fill: C.muted }, svg, i);
+  }
+  for (let j = 1; j * P < H; j++) {
+    el('rect', { x: -GD, y: j * P - T / 2, width: GD, height: T, fill: C.floor }, svg);
+    el('rect', { x: W, y: j * P - T / 2, width: GD, height: T, fill: C.floor }, svg);
+    if (o.numbers) el('text', { x: -WALL - 0.6, y: j * P, 'text-anchor': 'end', 'dominant-baseline': 'central', 'font-size': fs * 0.85, fill: C.muted }, svg, j);
+  }
+  for (const b of o.boards || []) {
+    const fill = C[b.kind || 'divider'];
+    if (b.axis === 'x') { const a = b.from ?? -GD, z = b.to ?? H + GD; el('rect', { x: b.at * P - T / 2, y: a, width: T, height: z - a, fill }, svg); }
+    else { const a = b.from ?? -GD, z = b.to ?? W + GD; el('rect', { x: a, y: b.at * P - T / 2, width: z - a, height: T, fill }, svg); }
+  }
+  for (const q of o.parts || []) {
+    el('rect', { x: q.x, y: q.y, width: q.w, height: q.h, rx: q.round ? 1 : 0.5,
+                 fill: C[q.mat || 'steel'], 'fill-opacity': q.round ? 0.72 : 1, stroke: '#4a5561', 'stroke-width': 1 / s }, svg);
+    if (q.label && o.labels !== false)
+      el('text', { x: q.x + q.w / 2, y: q.y + q.h / 2, 'text-anchor': 'middle', 'dominant-baseline': 'central',
+                   'font-size': fs, fill: C.ink }, svg, q.label);
+    for (const [side, n] of Object.entries(q.blocks || {})) {
+      for (let k = 0; k < n; k++) {
+        let bx, by;
+        if (side === 'E') { bx = q.x + q.w + k * K; by = q.y + q.h / 2 - K / 2; }
+        if (side === 'W') { bx = q.x - (k + 1) * K; by = q.y + q.h / 2 - K / 2; }
+        if (side === 'N') { bx = q.x + q.w / 2 - K / 2; by = q.y - (k + 1) * K; }
+        if (side === 'S') { bx = q.x + q.w / 2 - K / 2; by = q.y + q.h + k * K; }
+        el('rect', { x: bx, y: by, width: K, height: K, fill: C.block, stroke: C.floor, 'stroke-width': 1 / s }, svg);
+      }
+    }
+  }
+  if (o.north) {
+    const nx = W + WALL + pr / 2, ny = -WALL - pt / 2;
+    el('text', { x: nx, y: ny, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': fs, 'font-weight': 700, fill: C.muted }, svg, 'N ↑');
+  }
+  return svg;
+}
+
+function dim(svg, x1, x2, y, label, s) {
+  const g = el('g', { stroke: C.muted, 'stroke-width': 1 / s }, svg);
+  el('line', { x1, y1: y, x2, y2: y }, g);
+  el('line', { x1, y1: y - 0.6, x2: x1, y2: y + 0.6 }, g);
+  el('line', { x1: x2, y1: y - 0.6, x2, y2: y + 0.6 }, g);
+  el('text', { x: (x1 + x2) / 2, y: y + 1.6, 'text-anchor': 'middle', 'font-size': 9.5 / s, fill: C.muted, stroke: 'none' }, svg, label);
+}
+
+// 3.  Process: step boxes in three lanes (arrows are static in the SVG)
+{
+  const g = document.getElementById('flow'), lanes = { c: 20, a: 255, p: 490 };
+  const steps = [
+    ['c', 48, '1', 'Request a part', 'model, dimensions, qty'],
+    ['a', 48, '2', 'Measure the part', 'check the dimensions'],
+    ['a', 118, '3', 'Check our limits', 'sizes, weight, box count'],
+    ['c', 118, '!', 'Early warning', 'too big? two boxes?', true],
+    ['a', 188, '4', 'Calculate the layout', 'box, grid, catalog pieces'],
+    ['a', 258, '5', 'Draw the layout', 'recommended top view'],
+    ['c', 328, '6', 'See the plan', 'layout, protection, boxes'],
+    ['a', 328, '7', 'Write the pack plan', 'JSON and pick list'],
+    ['p', 328, '8', 'Pull the pieces', 'from the pick list'],
+    ['p', 398, '9', 'PACK!', 'to the plan'],
+  ];
+  for (const [lane, y, n, t, sub, warn] of steps) {
+    const x = lanes[lane], acc = '#9a5b1e';
+    el('rect', { x, y, width: 190, height: 50, rx: 7, fill: '#fff', stroke: warn ? acc : '#c3c9d1', 'stroke-width': 1.2,
+                 'stroke-dasharray': warn ? '4 3' : 'none' }, g);
+    el('circle', { cx: x + 19, cy: y + 25, r: 10, fill: warn ? '#fff' : acc, stroke: acc }, g);
+    el('text', { x: x + 19, y: y + 25, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 10.5,
+                 'font-weight': 700, fill: warn ? acc : '#fff' }, g, n);
+    el('text', { x: x + 37, y: y + 21, 'font-size': 12, 'font-weight': 700, fill: C.ink }, g, t);
+    el('text', { x: x + 37, y: y + 37, 'font-size': 10, fill: C.muted }, g, sub);
+  }
+}
+
+// 4.  Empty B40
+{
+  const s = 6.2, svg = crate('emptyBox', { s, w: 40, h: 40, numbers: true, north: true, pad: [2.5, 4, 4, 2.5] });
+  dim(svg, 4, 8, 40 + WALL + 1.2, 'pitch 4 in', s);
+}
+
+// 4.  Wall face (elevation): 40 in long, 12 in high
+{
+  const svg = document.getElementById('wallFace'), s = 7.2, W = 40, H = 12;
+  svg.setAttribute('viewBox', `-1 -1 ${W + 2} ${H + 4}`);
+  svg.setAttribute('width', (W + 2) * s); svg.setAttribute('height', (H + 4) * s);
+  el('rect', { x: 0, y: 0, width: W, height: H, fill: C.wall }, svg);
+  for (let i = 1; i * 4 < W; i++) el('rect', { x: i * 4 - T / 2, y: 0, width: T, height: H, fill: '#a77d45' }, svg);
+  el('rect', { x: -1, y: H, width: W + 2, height: 0.8, fill: '#8a6a3f' }, svg);
+  el('text', { x: W / 2, y: H + 2.6, 'text-anchor': 'middle', 'font-size': 9.5 / s, fill: C.muted, 'font-family': 'Noto Sans, sans-serif' }, svg, 'floor');
+}
+
+// 4.  Half-lap crossing: two 32 in boards, 4 in high, notches at the middle
+{
+  const svg = document.getElementById('halfLap'), s = 6.6;
+  svg.setAttribute('viewBox', '-1 -1 72 9.5');
+  svg.setAttribute('width', 72 * s); svg.setAttribute('height', 9.5 * s);
+  svg.setAttribute('font-family', 'Noto Sans, sans-serif');
+  const n0 = 16 - T / 2, n1 = 16 + T / 2;
+  el('path', { d: `M0,0 H32 V4 H${n1} V2 H${n0} V4 H0 Z`, fill: C.divider }, svg);
+  el('path', { d: `M38,0 H${38 + n0} V2 H${38 + n1} V0 H70 V4 H38 Z`, fill: C.divider }, svg);
+  el('text', { x: 16, y: 6.6, 'text-anchor': 'middle', 'font-size': 9.5 / s, fill: C.muted }, svg, 'crosswise: notch from the bottom');
+  el('text', { x: 54, y: 6.6, 'text-anchor': 'middle', 'font-size': 9.5 / s, fill: C.muted }, svg, 'lengthwise: notch from the top');
+}
+
+// 5.  Pieces, side-on: d40, a12, k2
+{
+  const svg = document.getElementById('pieces'), s = 9.4;
+  svg.setAttribute('viewBox', '-1 -1 70 19');
+  svg.setAttribute('width', 70 * s); svg.setAttribute('height', 19 * s);
+  svg.setAttribute('font-family', 'Noto Sans, sans-serif');
+  el('rect', { x: 0, y: 0, width: 40, height: 4, fill: C.divider }, svg);
+  el('path', { d: 'M46,0 H51 A1,1 0 0 0 53,0 H58 V4 H46 Z', fill: C.cradle }, svg);
+  el('rect', { x: 64, y: 0, width: 2, height: 4, fill: C.block }, svg);
+  const lab = (x, a, b) => {
+    el('text', { x, y: 5.7, 'text-anchor': 'middle', 'font-size': 10 / s, 'font-weight': 700, fill: C.ink }, svg, a);
+    el('text', { x, y: 7.1, 'text-anchor': 'middle', 'font-size': 9 / s, fill: C.muted }, svg, b);
+  };
+  lab(20, 'd40 · divider', '40 × 4 in');
+  lab(52, 'a12 · cradle', '12 × 4 in, 2 in cut');
+  lab(65, 'k2 · block', '2 × 2 × 4 in');
+  el('rect', { x: 0, y: 9, width: 40, height: 4, fill: '#d3e4c6', stroke: '#9bb58a', 'stroke-width': 1 / s }, svg);
+  for (let x = 1; x < 40; x += 1.2) for (let y = 10; y < 13; y += 1) el('circle', { cx: x + (y % 2 ? 0.6 : 0), cy: y, r: 0.16, fill: '#9bb58a' }, svg);
+  el('text', { x: 20, y: 14.7, 'text-anchor': 'middle', 'font-size': 10 / s, 'font-weight': 700, fill: C.ink }, svg, 'f40 · foam slide');
+  el('text', { x: 20, y: 16.1, 'text-anchor': 'middle', 'font-size': 9 / s, fill: C.muted }, svg, '40 × 4 in, protects a finished surface');
+}
+
+// 7.  Worked example: 4 housings in a B40
+const HX = 17.13, HY = 17.52;
+const example = {
+  w: 40, h: 40,
+  boards: [{ axis: 'x', at: 5 }, { axis: 'y', at: 5 }],
+  parts: [
+    { x: 0,       y: 0,       w: HX, h: HY, mat: 'alu', label: 'housing', blocks: { E: 1, S: 1 } },
+    { x: 40 - HX, y: 0,       w: HX, h: HY, mat: 'alu', label: 'housing', blocks: { W: 1, S: 1 } },
+    { x: 0,       y: 40 - HY, w: HX, h: HY, mat: 'alu', label: 'housing', blocks: { E: 1, N: 1 } },
+    { x: 40 - HX, y: 40 - HY, w: HX, h: HY, mat: 'alu', label: 'housing', blocks: { W: 1, N: 1 } },
+  ],
+};
+crate('example', { ...example, s: 7.6, numbers: true, north: true, pad: [2.5, 4, 1, 2.5] });
+crate('mini', { ...example, s: 4.2, labels: false, pad: [0.5, 0.5, 0.5, 0.5] });
+
+// 8.  Layout A: 3 shafts on three 3-cut cradles, 64 x 24
+{
+  const shaft = y => ({ x: 1.9, y, w: 60.2, h: 6.8, round: true, mat: 'steel', label: 'shaft' });
+  crate('layoutA', { s: 9.4, w: 64, h: 24, pad: [0.6, 0.6, 0.6, 0.6],
+    boards: [4, 8, 12].map(at => ({ axis: 'x', at, kind: 'cradle' })),
+    parts: [shaft(0.6), shaft(8.6), shaft(16.6)] });
+}
+
+// 8.  Layout C: mixed, 64 x 28; long board in groove y2; crosswise boards x5, x10, x13
+{
+  const BY = 14.17, BX = 8.66;  // bracket turned 90 degrees
+  crate('layoutC', { s: 9.4, w: 64, h: 28, pad: [0.6, 0.6, 0.6, 0.6],
+    boards: [
+      { axis: 'y', at: 2 },
+      ...[5, 10, 13].flatMap(at => [{ axis: 'x', at, to: 8, kind: 'cradle' }, { axis: 'x', at, from: 8 }]),
+    ],
+    parts: [
+      { x: 1.9, y: 0.6, w: 60.2, h: 6.8, round: true, mat: 'steel', label: 'shaft' },
+      { x: 0,      y: 28 - HY, w: HX, h: HY, mat: 'alu', label: 'housing', blocks: { E: 1, N: 1 } },
+      { x: 20.375, y: 28 - HY, w: HX, h: HY, mat: 'alu', label: 'housing', blocks: { E: 1, N: 1 } },
+      { x: 40.375, y: 28 - BY, w: BX, h: BY, mat: 'steel', label: 'bracket', blocks: { E: 1, N: 2 } },
+      { x: 52.375, y: 28 - BY, w: BX, h: BY, mat: 'steel', label: 'bracket', blocks: { E: 1, N: 2 } },
+    ] });
+}
+</script>
+</body>
+</html>
