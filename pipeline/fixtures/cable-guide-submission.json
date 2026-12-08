@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0.0",
+  "submissionId": "SUB-0001",
+  "submittedAt": "2026-12-08T17:30:00Z",
+  "customer": {
+    "company": "Example Fabrication Co.",
+    "contactName": "Sample Contact",
+    "contactEmail": "contact@example.com"
+  },
+  "units": {
+    "length": "mm",
+    "mass": "kg"
+  },
+  "lines": [
+    {
+      "line": 1,
+      "partNumber": "CG-100",
+      "revision": "A",
+      "quantity": 200
+    }
+  ],
+  "files": [
+    {
+      "role": "engineering_drawing",
+      "name": "CG-101_rev-A.pdf"
+    },
+    {
+      "role": "part_geometry",
+      "name": "CG-101_rev-A.step"
+    },
+    {
+      "role": "bill_of_materials",
+      "name": "CG-100_rev-A_bom.csv"
+    }
+  ],
+  "parts": [
+    {
+      "partNumber": "CG-101",
+      "revision": "A",
+      "mass": 0.046,
+      "surfaceCare": "no_wood_contact"
+    }
+  ],
+  "shipping": {
+    "destinationCountry": "US",
+    "export": false,
+    "handling": "hand",
+    "maxBoxMass": 23
+  },
+  "notes": ""
+}

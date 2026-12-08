@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Crate planner</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Crate planner</h1>
+      <nav id="steps" aria-label="Steps">
+        <button type="button" data-go="bring"><b>1</b><span>Bring your parts</span></button>
+        <button type="button" data-go="check"><b>2</b><span>Check the details</span></button>
+        <button type="button" data-go="crates"><b>3</b><span>Your crates</span></button>
+      </nav>
+    </header>
+    <!-- One screen shows at a time: data-on names the screens an element belongs to (see go() in main.ts). -->
+    <main tabindex="-1">
+      <ul id="errors" role="alert"></ul>
+      <form id="form" data-on="bring check" novalidate aria-label="Order">
+        <div class="aside">
+          <div data-on="bring">
+            <p class="kicker">Step 1 of 3</p>
+            <p class="numeral" aria-hidden="true">1</p>
+            <h2>Bring your parts</h2>
+            <p class="lead">Drop in what you have: drawings, models or a parts list. We read the sizes and weights so you don’t have to type them.</p>
+          </div>
+          <div data-on="check" hidden>
+            <p class="kicker">Step 2 of 3</p>
+            <p class="numeral" aria-hidden="true">2</p>
+            <h2>Check the details</h2>
+            <p class="lead">Fill in anything marked in yellow, and say how many of each part you are shipping.</p>
+          </div>
+          <p id="imported" aria-live="polite"></p>
+          <ul id="unused"></ul>
+        </div>
+        <div data-on="bring">
+          <label id="drop">
+            <span><strong>Drop a zip or your part files here</strong>, or <u>choose files</u></span>
+            <small>Drawings (PDF), models (STEP or GLB), a parts list (CSV) or a parts file (JSON).</small>
+            <input id="files" class="hidden" type="file" multiple accept=".zip,.pdf,.step,.stp,.glb,.csv,.json" />
+          </label>
+          <div class="row">
+            <button type="button" data-go="check">No files? Type your parts in</button>
+            <select id="presets" aria-label="Load a sample order"><option value="">Load a sample…</option></select>
+          </div>
+        </div>
+        <div data-on="check" hidden>
+          <div id="lines"></div>
+          <div class="row">
+            <button type="button" id="add">Add a part</button>
+            <label class="cap">Max kg per crate <input id="cap" data-loc="shipping.maxBoxMass" inputmode="decimal" placeholder="optional" /></label>
+          </div>
+          <div class="row end">
+            <button type="button" data-go="bring">Back</button>
+            <button type="submit" class="primary">See my crates</button>
+          </div>
+        </div>
+        <details id="history" hidden></details>
+      </form>
+      <section id="result" data-on="crates" aria-label="Your crates" hidden>
+        <div class="answer">
+          <div>
+            <p class="kicker" id="rank"></p>
+            <p id="headline"></p>
+            <p id="status" aria-live="polite"></p>
+          </div>
+          <div id="ordered"></div>
+        </div>
+        <div id="boxes" role="group" aria-label="Crates in this plan"></div>
+        <button type="button" id="tosheet" data-go="sheet">Packing plan to print</button>
+        <details id="checks" hidden></details>
+        <details id="plans" hidden></details>
+      </section>
+      <section id="crate" data-on="crate" aria-label="One crate in 3D" hidden>
+        <div id="canvas"></div>
+        <button type="button" data-go="crates">← All crates</button>
+        <p id="hover"></p>
+        <div id="details"></div>
+        <div id="switch" role="group" aria-label="Crates in this plan"></div>
+      </section>
+      <section id="sheet" data-on="sheet" aria-label="Packing plan" hidden>
+        <div class="row noprint">
+          <button type="button" data-go="crates">← All crates</button>
+          <button type="button" class="primary" id="print">Print or save as PDF</button>
+        </div>
+        <div id="paper"></div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,75 @@
+"""uv run python -m unittest"""
+import io
+import json
+import unittest
+import zipfile
+from pathlib import Path
+from unittest import mock
+
+import import_parts
+import read_package
+
+HERE = Path(__file__).parent
+SAMPLES = HERE.parent / "docs" / "brief" / "Sample Parts"
+load = lambda *paths: [(path.name, path.read_bytes()) for path in paths]  # noqa: E731
+
+
+def glb(doc):
+    """A GLB file holding only this glTF document."""
+    body = json.dumps(doc).encode()
+    return b"glTF" + (2).to_bytes(4, "little") + (20 + len(body)).to_bytes(4, "little") + len(body).to_bytes(4, "little") + b"JSON" + body
+
+
+class WhatTheFilesSay(unittest.TestCase):
+    def test_a_package_zip_gives_the_made_part_and_leaves_mass_for_the_customer(self):
+        out = import_parts.read_files(load(HERE / "fixtures" / "cable-guide-fixture.zip"))
+        [plate] = out["parts"]
+        self.assertEqual((plate["partNumber"], plate["size"], plate["mass"]), ("CG-101", {"length": 100, "width": 50, "height": 4}, None))
+        self.assertEqual(plate["from"], {"partNumber": "parts list", "size": "drawing"})
+        self.assertEqual(plate["notes"], [])
+        self.assertEqual([s["name"].split()[0] for s in out["skipped"]], ["CG-100", "CG-901"])  # on the list, no model: not packed
+
+    def test_models_with_their_parts_file_give_size_mass_and_the_shafts_round_body(self):
+        out = import_parts.read_files(load(*sorted(SAMPLES.glob("*.glb")), SAMPLES / "parts.json"))  # the folder's README is the brief's, not a part file
+        self.assertEqual(out["skipped"], [])
+        got = {p["partNumber"]: (list(p["size"].values()), p["mass"], p["bodyDiameter"], p["notes"]) for p in out["parts"]}
+        self.assertEqual(got, {"PART-001": ([360.0, 220.0, 258.0], 21.5, None, []),      # the parts file and the meshes agree: no notes
+                               "PART-002": ([1530.0, 172.0, 172.0], 27.0, 88.0, []),
+                               "PART-003": ([435.0, 445.0, 254.0], 11.8, None, [])})
+
+    def test_a_model_on_its_own_gives_a_size_to_check_and_no_mass(self):
+        [bracket] = import_parts.read_files(load(SAMPLES / "PART-001-machined-steel-bracket.glb"))["parts"]
+        self.assertEqual((bracket["partNumber"], bracket["description"], bracket["mass"]), ("PART-001", "Machined steel bracket", None))
+        self.assertEqual(bracket["size"], {"length": 360.0, "width": 258.0, "height": 220.0})  # glTF's y is up until a parts file says otherwise
+        self.assertIn("which side is down", bracket["notes"][0])
+
+    def test_a_node_that_moves_and_scales_its_mesh_moves_and_scales_the_size(self):
+        doc = {"scenes": [{"nodes": [0, 1]}], "meshes": [{"primitives": [{"attributes": {"POSITION": 0}}]}],
+               "accessors": [{"min": [0, 0, 0], "max": [1, 2, 3]}],
+               "nodes": [{"mesh": 0}, {"mesh": 0, "translation": [10, 0, 0], "scale": [2, 1, 1]}]}
+        self.assertEqual(import_parts.read_glb(glb(doc))["extents"], [12.0, 2.0, 3.0])  # x runs from 0 to 10 + 2 × 1
+
+    def test_a_model_whose_nodes_loop_or_fan_out_is_refused_not_walked(self):
+        chain = [{"children": [i + 1, i + 1]} for i in range(60)] + [{}]  # each node listed twice by the one above: 2^60 walks if followed
+        for nodes in ([{"children": [0]}], chain):
+            with self.subTest(nodes=len(nodes)), self.assertRaisesRegex(ValueError, "used twice"):
+                import_parts.read_glb(glb({"scenes": [{"nodes": [0]}], "nodes": nodes, "meshes": []}))
+
+    def test_what_cannot_be_read_is_named_not_dropped(self):
+        out = import_parts.read_files([("notes.txt", b"hello"), ("broken.glb", b"glTF"), ("other.json", b'{"a": 1}'),
+                                       *load(HERE / "fixtures" / "cable-guide-submission.json")])
+        self.assertEqual(out["parts"], [])
+        self.assertEqual({s["name"] for s in out["skipped"]}, {"notes.txt", "broken.glb", "other.json", "cable-guide-submission.json"})
+
+    def test_a_zip_that_unpacks_too_large_is_refused_before_it_is_read(self):
+        packed = io.BytesIO()
+        with zipfile.ZipFile(packed, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("a.step", b"0" * 3000)
+        with mock.patch.object(read_package, "MAX_PACKAGE", 2000), self.assertRaisesRegex(ValueError, "unpacks to more than"):
+            import_parts.read_files([("big.zip", packed.getvalue())])
+        with self.assertRaisesRegex(ValueError, "not a zip"):
+            import_parts.read_files([("fake.zip", b"not a zip")])
+
+
+if __name__ == "__main__":
+    unittest.main()

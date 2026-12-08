@@ -1,0 +1,512 @@
+{
+ "A 4 housings B40": {
+  "inside_mm": [
+   1016.0,
+   1016.0,
+   304.8
+  ],
+  "outside_mm": [
+   1066.8,
+   1066.8,
+   412.8
+  ],
+  "cells": [
+   10,
+   10
+  ],
+  "slide_length_mm": {
+   "across": 1040.4,
+   "along": 1040.4
+  },
+  "pick_list": {
+   "d12": 1,
+   "d6": 1,
+   "b1.5": 4,
+   "packing 1.625 in": 4,
+   "w4": 16,
+   "packing 1.25 in": 4
+  },
+  "warnings": [
+   "Groove y5: the stack stops 152 mm short of the lid, so nothing holds it down."
+  ],
+  "parts": [
+   {
+    "part": 1,
+    "bay_mm": [
+     498.5,
+     498.5
+    ],
+    "slack_mm": [
+     63.5,
+     53.5
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "part": 2,
+    "bay_mm": [
+     498.5,
+     498.5
+    ],
+    "slack_mm": [
+     63.5,
+     53.5
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "part": 3,
+    "bay_mm": [
+     498.5,
+     498.5
+    ],
+    "slack_mm": [
+     63.5,
+     53.5
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "part": 4,
+    "bay_mm": [
+     498.5,
+     498.5
+    ],
+    "slack_mm": [
+     63.5,
+     53.5
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   }
+  ]
+ },
+ "B 2 shafts B64": {
+  "inside_mm": [
+   1625.6,
+   812.8,
+   304.8
+  ],
+  "outside_mm": [
+   1676.4,
+   863.6,
+   412.8
+  ],
+  "cells": [
+   16,
+   8
+  ],
+  "slide_length_mm": {
+   "across": 837.2,
+   "along": 1650.0
+  },
+  "pick_list": {
+   "v6f": 3,
+   "hv6-88": 3,
+   "packing 2.875 in": 2,
+   "w8": 4
+  },
+  "warnings": [],
+  "parts": [
+   {
+    "part": 1,
+    "bay_mm": [
+     1625.6,
+     406.4
+    ],
+    "slack_mm": [
+     95.6,
+     234.4
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "part": 2,
+    "bay_mm": [
+     1625.6,
+     406.4
+    ],
+    "slack_mm": [
+     95.6,
+     234.4
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   }
+  ]
+ },
+ "C 8 brackets B64": {
+  "inside_mm": [
+   1625.6,
+   812.8,
+   304.8
+  ],
+  "outside_mm": [
+   1676.4,
+   863.6,
+   412.8
+  ],
+  "cells": [
+   16,
+   8
+  ],
+  "slide_length_mm": {
+   "across": 837.2,
+   "along": 1650.0
+  },
+  "pick_list": {
+   "d12": 3,
+   "d6": 2,
+   "b1.5": 8,
+   "packing 0.625 in": 4,
+   "w4": 32,
+   "packing 2.125 in": 4,
+   "packing 1.75 in": 4,
+   "packing 0.25 in": 4
+  },
+  "warnings": [
+   "Groove y3: the stack stops 152 mm short of the lid, so nothing holds it down.",
+   "Groove y6: the stack stops 152 mm short of the lid, so nothing holds it down."
+  ],
+  "parts": [
+   {
+    "part": 1,
+    "bay_mm": [
+     396.9,
+     295.3
+    ],
+    "slack_mm": [
+     36.9,
+     75.3
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "part": 2,
+    "bay_mm": [
+     396.9,
+     285.7
+    ],
+    "slack_mm": [
+     36.9,
+     65.8
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "part": 3,
+    "bay_mm": [
+     387.4,
+     295.3
+    ],
+    "slack_mm": [
+     27.3,
+     75.3
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "part": 4,
+    "bay_mm": [
+     387.4,
+     285.7
+    ],
+    "slack_mm": [
+     27.3,
+     65.8
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "part": 5,
+    "bay_mm": [
+     387.3,
+     295.3
+    ],
+    "slack_mm": [
+     27.3,
+     75.3
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "part": 6,
+    "bay_mm": [
+     387.3,
+     285.7
+    ],
+    "slack_mm": [
+     27.3,
+     65.8
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "part": 7,
+    "bay_mm": [
+     396.9,
+     295.3
+    ],
+    "slack_mm": [
+     36.9,
+     75.3
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "part": 8,
+    "bay_mm": [
+     396.9,
+     285.7
+    ],
+    "slack_mm": [
+     36.9,
+     65.8
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   }
+  ]
+ },
+ "C2 8 brackets B64 turned": {
+  "inside_mm": [
+   1625.6,
+   812.8,
+   304.8
+  ],
+  "outside_mm": [
+   1676.4,
+   863.6,
+   412.8
+  ],
+  "cells": [
+   16,
+   8
+  ],
+  "slide_length_mm": {
+   "across": 837.2,
+   "along": 1650.0
+  },
+  "pick_list": {
+   "d12": 4,
+   "d6": 1,
+   "b1.5": 8,
+   "packing 2.125 in": 2,
+   "w4": 32,
+   "packing 0.625 in": 8,
+   "packing 1.75 in": 6
+  },
+  "warnings": [
+   "Groove y4: the stack stops 152 mm short of the lid, so nothing holds it down."
+  ],
+  "parts": [
+   {
+    "part": 1,
+    "bay_mm": [
+     295.3,
+     396.9
+    ],
+    "slack_mm": [
+     75.3,
+     36.9
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "part": 2,
+    "bay_mm": [
+     295.3,
+     396.9
+    ],
+    "slack_mm": [
+     75.3,
+     36.9
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "part": 3,
+    "bay_mm": [
+     285.8,
+     396.9
+    ],
+    "slack_mm": [
+     65.8,
+     36.9
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "part": 4,
+    "bay_mm": [
+     285.8,
+     396.9
+    ],
+    "slack_mm": [
+     65.8,
+     36.9
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "part": 5,
+    "bay_mm": [
+     285.8,
+     396.9
+    ],
+    "slack_mm": [
+     65.8,
+     36.9
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "part": 6,
+    "bay_mm": [
+     285.8,
+     396.9
+    ],
+    "slack_mm": [
+     65.8,
+     36.9
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "part": 7,
+    "bay_mm": [
+     285.7,
+     396.9
+    ],
+    "slack_mm": [
+     65.8,
+     36.9
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "part": 8,
+    "bay_mm": [
+     285.7,
+     396.9
+    ],
+    "slack_mm": [
+     65.8,
+     36.9
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   }
+  ]
+ },
+ "D 1 bracket B24": {
+  "inside_mm": [
+   609.6,
+   609.6,
+   304.8
+  ],
+  "outside_mm": [
+   660.4,
+   660.4,
+   412.8
+  ],
+  "cells": [
+   6,
+   6
+  ],
+  "slide_length_mm": {
+   "across": 634.0,
+   "along": 634.0
+  },
+  "pick_list": {
+   "d12": 1,
+   "d6": 1,
+   "b1.5": 1,
+   "packing 0.625 in": 1,
+   "w4": 4,
+   "packing 2.125 in": 1
+  },
+  "warnings": [
+   "Groove y3: the stack stops 152 mm short of the lid, so nothing holds it down."
+  ],
+  "parts": [
+   {
+    "part": 1,
+    "bay_mm": [
+     396.9,
+     295.3
+    ],
+    "slack_mm": [
+     36.9,
+     75.3
+    ],
+    "play_mm": [
+     0.0,
+     0.0
+    ]
+   }
+  ]
+ }
+}

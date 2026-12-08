@@ -1,0 +1,11 @@
+[project]
+name = "pipeline"
+version = "0"
+description = "Customer package in, pack plan out. Step 1: read the package."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.165.2",
+    "pymupdf",
+    "python-multipart>=0.0.34",
+    "uvicorn>=0.56.0",
+]
