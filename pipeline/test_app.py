@@ -1,6 +1,7 @@
 """uv run python -m unittest"""
 import io
 import json
+import os
 import time
 import unittest
 from pathlib import Path
@@ -26,20 +27,30 @@ def changed(order, path, value):
 
 class TheDoor(unittest.TestCase):
     def test_an_incomplete_submission_is_sent_back_naming_the_field(self):
-        bracket = SAMPLES["1 bracket"]
-        cases = [  # where the bad value is, the bad value, and where the error must point
-            (("lines", 0, "quantity"), 0, ("lines", 0, "quantity")),
-            (("lines", 0, "quantity"), 2.5, ("lines", 0, "quantity")),
-            (("parts", 0, "size", "height"), None, ("parts", 0, "size", "height")),
-            (("parts", 0, "mass"), -1, ("parts", 0, "mass")),
-            (("parts", 0, "bodyDiameter"), 300, ("parts", 0, "bodyDiameter")),   # wider than the part itself
-            (("units", "length"), "in", ("units", "length")),
-            (("lines", 0, "partNumber"), "PART-999", ("lines",)),               # a line naming no part
+        bracket, mixed = SAMPLES["1 bracket"], SAMPLES["Mixed: 2 shafts, 2 housings, 3 brackets"]
+        cases = [  # the order, where the bad value is, the bad value, and where the error must point
+            (bracket, ("lines", 0, "quantity"), 0, ("lines", 0, "quantity")),
+            (bracket, ("lines", 0, "quantity"), 2.5, ("lines", 0, "quantity")),
+            (bracket, ("lines", 0, "quantity"), 2.0, ("lines", 0, "quantity")),                # a count is a whole number
+            (bracket, ("parts", 0, "size", "height"), None, ("parts", 0, "size", "height")),
+            (bracket, ("parts", 0, "size", "length"), "360", ("parts", 0, "size", "length")),  # a number, not text
+            (bracket, ("parts", 0, "mass"), -1, ("parts", 0, "mass")),
+            (bracket, ("parts", 0, "bodyDiameter"), 300, ("parts", 0, "bodyDiameter")),        # wider than the part itself
+            (bracket, ("parts", 0, "partNumber"), "   ", ("parts", 0, "partNumber")),
+            (bracket, ("units", "length"), "in", ("units", "length")),
+            (bracket, ("schema",), "plan", ("schema",)),                                       # a plan sent back as an order
+            (bracket, ("schemaVersion",), "2.0.0", ("schemaVersion",)),
+            (bracket, ("lines", 0, "partNumber"), "PART-999", ("lines",)),                     # a line naming no part
+            (bracket, ("parts",), [bracket["parts"][0], {**bracket["parts"][0], "partNumber": "PART-999"}], ("lines",)),  # a part no line ships
+            (mixed, ("lines", 1, "line"), 1, ("lines",)),                                     # two lines numbered 1
+            # a field the planner doesn't read is refused, not dropped: this one would put wood against the part
+            (bracket, ("parts", 0, "surfaceCare"), "no_wood_contact", ("parts", 0, "surfaceCare")),
+            (bracket, ("customer",), {"company": "Example Fabrication Co."}, ("customer",)),
         ]
-        for path, value, where in cases:
+        for order, path, value, where in cases:
             with self.subTest(path=path, value=value):
                 with self.assertRaises(ValidationError) as refused:
-                    app.Order.model_validate(changed(bracket, path, value))
+                    app.Order.model_validate(changed(order, path, value))
                 self.assertEqual([error["loc"] for error in refused.exception.errors()], [where])
 
     def test_a_part_without_a_mass_is_let_in_so_that_check_5_can_ask_for_it(self):
@@ -79,9 +90,22 @@ class Jobs(unittest.TestCase):
                                          "title": "2 × PART-002, 2 × PART-003, 3 × PART-001",
                                          "summary": "1 × B64 + 1 × B40: two part types zoned in one box."})
 
+    def test_only_the_newest_finished_jobs_are_kept(self):
+        stopped = changed(SAMPLES["1 bracket"], ("parts", 0, "mass"), None)  # ends at check 5, so each job is done at once
+        with mock.patch.object(app, "JOBS", {}), mock.patch.object(app, "KEEP_JOBS", 5):
+            ids = [self.run_job(stopped)["id"] for _ in range(4)]
+            self.assertEqual(list(app.JOBS), ids)  # under the limit, nothing goes
+            ids += [self.run_job(stopped)["id"] for _ in range(3)]
+            self.assertEqual(list(app.JOBS), ids[2:])
+
+    def test_a_worker_that_dies_doesnt_stop_the_next_order(self):
+        self.assertIsNotNone(app.work(os._exit, 1).exception(timeout=30))  # its worker is gone, and the pool with it
+        job = self.run_job(SAMPLES["1 bracket"])
+        self.assertEqual((job["status"], job["error"], job["tried"]), ("done", None, job["total"]))
+
     def test_an_order_stopped_by_a_check_ends_without_reaching_the_workers(self):
         job = self.run_job(changed(SAMPLES["1 bracket"], ("parts", 0, "mass"), None))
-        self.assertEqual((job["status"], job["total"], job["result"]["outcome"]), ("done", 0, "ask"))
+        self.assertEqual((job["status"], job["total"], job["result"]["outcome"]), ("done", 0, "ask_customer"))
 
 
 if __name__ == "__main__":

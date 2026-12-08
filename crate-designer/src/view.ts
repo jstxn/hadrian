@@ -6,31 +6,39 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 type Vec = [number, number, number];
 
+// The shapes below follow the plan the service sends: pipeline/schema.py declares it, and docs/schema/plan.schema.json is that.
+// A field a piece doesn't have comes as null.
 export interface Piece {
   kind: 'slide' | 'part' | 'wedges' | 'packing' | 'bar' | 'cradle' | 'holddown';
   piece: string;
   label: string;
   at: Vec; // low corner
   size: Vec; // along x, y, z
-  groove?: string;
-  turn?: number;
-  gaps?: [number, number];
-  body?: number; // a round part: its body diameter, inside the envelope that at and size give
-  cuts?: { edge: 'top' | 'bottom'; wide: number; deep: number; at: number[] }; // V cuts, each centred at this y
+  groove: string | null;
+  thicknessIn: number | null; // packing
+  turn: 0 | 90 | null;
+  bay: [number, number] | null;
+  gaps: [number, number] | null;
+  body: number | null; // a round part: its body diameter, inside the envelope that at and size give
+  cuts: { edge: 'top' | 'bottom'; wide: number; deep: number; at: number[] } | null; // V cuts, each centred at this y
 }
+
+export interface Pick { piece: string; thicknessIn: number | null; count: number }
 
 export interface Box {
   box: number;
   count: number; // how many boxes are packed exactly like this one
-  boxType: string;
+  boxType: 'B16' | 'B24' | 'B40' | 'B64';
   cells: [number, number];
   inside: Vec;
   outside: Vec;
   limitKg: number;
   netKg: number;
-  contents: { partNumber: string; count: number; turn: number; side: 'W' | 'E' | null }[];
+  contents: { partNumber: string; count: number; turn: 0 | 90; side: 'W' | 'E' | null }[];
   pieces: Piece[];
-  pickList: Record<string, number>;
+  pickList: Pick[];
+  loose: string[];
+  unheld: string[];
   warnings: string[];
 }
 

@@ -1,0 +1,209 @@
+{
+  "$defs": {
+    "Line": {
+      "additionalProperties": false,
+      "properties": {
+        "line": {
+          "minimum": 1,
+          "title": "Line",
+          "type": "integer"
+        },
+        "partNumber": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Partnumber",
+          "type": "string"
+        },
+        "quantity": {
+          "maximum": 100000,
+          "minimum": 1,
+          "title": "Quantity",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "line",
+        "partNumber",
+        "quantity"
+      ],
+      "title": "Line",
+      "type": "object"
+    },
+    "Part": {
+      "additionalProperties": false,
+      "properties": {
+        "partNumber": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Partnumber",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "maxLength": 200,
+          "title": "Description",
+          "type": "string"
+        },
+        "size": {
+          "$ref": "#/$defs/Size"
+        },
+        "mass": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 100000,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mass"
+        },
+        "bodyDiameter": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 100000,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bodydiameter"
+        }
+      },
+      "required": [
+        "partNumber",
+        "size"
+      ],
+      "title": "Part",
+      "type": "object"
+    },
+    "Shipping": {
+      "additionalProperties": false,
+      "properties": {
+        "maxBoxMass": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 100000,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maxboxmass"
+        }
+      },
+      "title": "Shipping",
+      "type": "object"
+    },
+    "Size": {
+      "additionalProperties": false,
+      "properties": {
+        "length": {
+          "exclusiveMinimum": 0,
+          "maximum": 100000,
+          "title": "Length",
+          "type": "number"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "maximum": 100000,
+          "title": "Width",
+          "type": "number"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "maximum": 100000,
+          "title": "Height",
+          "type": "number"
+        }
+      },
+      "required": [
+        "length",
+        "width",
+        "height"
+      ],
+      "title": "Size",
+      "type": "object"
+    },
+    "Units": {
+      "additionalProperties": false,
+      "properties": {
+        "length": {
+          "const": "mm",
+          "title": "Length",
+          "type": "string"
+        },
+        "mass": {
+          "const": "kg",
+          "title": "Mass",
+          "type": "string"
+        }
+      },
+      "required": [
+        "length",
+        "mass"
+      ],
+      "title": "Units",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One order: its parts, one line for each part saying how many, and any limit on what a box of parts may weigh.",
+  "properties": {
+    "schema": {
+      "const": "order",
+      "title": "Schema",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": "1.0.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "units": {
+      "$ref": "#/$defs/Units"
+    },
+    "parts": {
+      "items": {
+        "$ref": "#/$defs/Part"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Parts",
+      "type": "array"
+    },
+    "lines": {
+      "items": {
+        "$ref": "#/$defs/Line"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Lines",
+      "type": "array"
+    },
+    "shipping": {
+      "$ref": "#/$defs/Shipping",
+      "default": {
+        "maxBoxMass": null
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "schemaVersion",
+    "units",
+    "parts",
+    "lines"
+  ],
+  "title": "Order",
+  "type": "object"
+}

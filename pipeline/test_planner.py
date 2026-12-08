@@ -20,6 +20,11 @@ def order(*lines, cap=None, **changes):
             "parts": parts, "shipping": {"maxBoxMass": cap}}
 
 
+def picks(entries):
+    """A pick list as the engine writes one: {"d12": 1, "packing 2.125 in": 1}."""
+    return {pick["piece"] + (f" {pick['thicknessIn']:g} in" if pick["thicknessIn"] else ""): pick["count"] for pick in entries}
+
+
 def results(strategy, first=8):
     return {check["n"]: check["result"] for check in strategy["checks"] if check["n"] >= first}
 
@@ -41,7 +46,7 @@ class SampleOrders(unittest.TestCase):
             with self.subTest(name):
                 top = planner.plan(SAMPLES[name])["strategies"][0]
                 self.assertEqual(top["name"], best)
-                self.assertEqual([(box["boxType"], [c["turn"] for c in box["contents"]], box["pickList"]) for box in top["boxes"]], boxes)
+                self.assertEqual([(box["boxType"], [c["turn"] for c in box["contents"]], picks(box["pickList"])) for box in top["boxes"]], boxes)
                 self.assertEqual(results(top), {8: "pass", 9: "pass", 10: "pass"})
 
     def test_the_mixed_order_takes_two_boxes_zoned_and_three_with_one_part_type_per_box(self):
@@ -64,7 +69,7 @@ class SampleOrders(unittest.TestCase):
         self.assertIn("no groove passes over it", plates["dropped"][0]["reason"])
         self.assertIn("9.2 kg", plates["checks"][5]["reason"])
         # a bracket packs cleanly, so its crates stay ahead of the carton
-        self.assertEqual((bracket["outcome"], bracket["strategies"][-1]["name"]), ("strategies", "Carton, no crate"))
+        self.assertEqual((bracket["outcome"], bracket["strategies"][-1]["name"]), ("crates", "Carton, no crate"))
 
 
 class AgainstTheEngine(unittest.TestCase):
@@ -77,7 +82,7 @@ class AgainstTheEngine(unittest.TestCase):
         # the engine was handed a bar for every part; the rule is one bar per column, so bars are counted in SampleOrders
         fillers = {piece: sum(each.get(piece, 0) for each in pick_lists) for picks in pick_lists for piece in picks if piece[0] in "wp"}
         slides = {piece: n for piece, n in pick_lists[0].items() if piece[0] not in "wpb"}
-        self.assertEqual({piece: n for piece, n in box["pickList"].items() if piece != "b1.5"}, {**slides, **fillers})
+        self.assertEqual({piece: n for piece, n in picks(box["pickList"]).items() if piece != "b1.5"}, {**slides, **fillers})
         for piece in (p for p in box["pieces"] if p["kind"] in ("slide", "cradle")):
             across = piece["groove"][0] == "x"
             self.assertAlmostEqual(piece["size"][1 if across else 0], lengths.get(piece["piece"], lengths["across" if across else "along"]), delta=0.06)
@@ -105,10 +110,10 @@ class AgainstTheEngine(unittest.TestCase):
 class Checks(unittest.TestCase):
     def test_an_order_that_cannot_be_planned_stops_at_its_check(self):
         cases = [  # what is wrong, the order, the outcome, the check that fails
-            ("no mass", order((BRACKET, 1), mass=None), "ask", 5),
-            ("too tall for the set", order((BRACKET, 1), size={"length": 360, "width": 220, "height": 310}), "custom crate", 7),
-            ("too long for the set", order((BRACKET, 1), size={"length": 1700, "width": 220, "height": 258}), "custom crate", 7),
-            ("one part over the handling limit", order((BRACKET, 1), cap=20), "over the limit", 8),
+            ("no mass", order((BRACKET, 1), mass=None), "ask_customer", 5),
+            ("too tall for the set", order((BRACKET, 1), size={"length": 360, "width": 220, "height": 310}), "custom_crate", 7),
+            ("too long for the set", order((BRACKET, 1), size={"length": 1700, "width": 220, "height": 258}), "custom_crate", 7),
+            ("one part over the handling limit", order((BRACKET, 1), cap=20), "over_limit", 8),
         ]
         for name, bad, outcome, n in cases:
             with self.subTest(name):
@@ -143,8 +148,8 @@ class Checks(unittest.TestCase):
     def test_a_part_is_held_by_a_bar_or_by_the_lid_or_flagged(self):
         def tall(height):
             return planner.lay_out("B16", [({**BRACKET, "size": {"length": 360, "width": 220, "height": height}}, 1, 90, None)])
-        self.assertEqual((tall(258)["pickList"]["b1.5"], tall(258)["unheld"]), (1, []))     # a bar on top, clear of the lid
-        self.assertEqual(("b1.5" in tall(303)["pickList"], tall(303)["unheld"]), (False, []))  # within 3 mm of the lid
+        self.assertEqual((picks(tall(258)["pickList"])["b1.5"], tall(258)["unheld"]), (1, []))     # a bar on top, clear of the lid
+        self.assertEqual(("b1.5" in picks(tall(303)["pickList"]), tall(303)["unheld"]), (False, []))  # within 3 mm of the lid
         self.assertIn("too close for a bar", tall(290)["unheld"][0])                        # 14.8 mm under it: neither
 
 

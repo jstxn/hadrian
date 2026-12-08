@@ -12,6 +12,7 @@ A piece's "at" is its low corner and "size" its extent along x, y and z.
 """
 import json
 from collections import Counter
+from dataclasses import dataclass
 from itertools import product
 from math import ceil, floor, inf, sqrt
 
@@ -32,6 +33,7 @@ BOXES = {"B16": (4, 4), "B24": (6, 6), "B40": (10, 10), "B64": (16, 8)}  # cells
 LIMIT = {"B16": 30, "B24": 50, "B40": 200, "B64": 250}
 CARTON = (25, 600)    # kg and mm: an order no heavier and with no side longer than this may only need a carton
 KEEP = 5              # crate strategies suggested per order: the best of the distinct plans found
+SCHEMA = {"schema": "plan", "schemaVersion": "1.0.0"}  # what a plan says it is: schema.Plan declares its shape
 CHECKS = {1: "Submission complete", 2: "Files present", 3: "Identity agrees", 4: "Size agrees", 5: "Mass known",
           6: "Crate warranted", 7: "Fits the set", 8: "Weight", 9: "Gaps close", 10: "Held down"}
 
@@ -163,19 +165,20 @@ def zoned(lines, cap, box, turn):
     return specs
 
 
-def lay_out(bt, zones):
-    """One box drawn out: every piece with its place, the pick list, and what checks 9 and 10 find in it.
-    zones: [(part, how many, turn, side)]. side None = the whole box as a grid; "W" or "E" = a strip against that wall."""
-    nx, ny = BOXES[bt]
-    L, W = nx * P, ny * P
-    pieces, picks, loose, unheld, warnings = [], Counter(), [], [], []
+class Crate:
+    """One box as it is filled: every piece put in it, its pick list, and what checks 9 and 10 find in it."""
 
-    def add(kind, piece, label, at, size, **more):
-        pieces.append(dict(kind=kind, piece=piece, label=label, at=[round(v, 3) for v in at], size=[round(v, 3) for v in size], **more))
+    def __init__(self, bt):
+        self.nx, self.ny = BOXES[bt]
+        self.L, self.W = self.nx * P, self.ny * P
+        self.pieces, self.picks, self.loose, self.unheld, self.warnings = [], Counter(), [], [], []
+
+    def add(self, kind, piece, label, at, size, **more):
+        self.pieces.append(dict(kind=kind, piece=piece, label=label, at=[round(v, 3) for v in at], size=[round(v, 3) for v in size], **more))
         if kind != "part":
-            picks[piece] += 2 if kind == "wedges" else 1
+            self.picks[piece, more.get("thicknessIn")] += 2 if kind == "wedges" else 1
 
-    def close(name, axis, face, out, mid, gap, room, wedge):
+    def close(self, name, axis, face, out, mid, gap, room, wedge):
         """Rule 7: close the gap beside a part. face = that side of the part, out = +1 or -1, the way the gap opens;
         mid and room = the middle and the length of the bay side the fillers stand along."""
         if gap <= PLAY:
@@ -185,106 +188,155 @@ def lay_out(bt, zones):
         long, thin, thick = WEDGE
         run = long + (thin + thick - pair) * long / (thick - thin)  # the pair's length once driven tight
         if gap < T:
-            loose.append(f"{name}: the {gap:.1f} mm gap along {axis} is too wide to leave and too narrow for a wedge pair: shims.")
+            self.loose.append(f"{name}: the {gap:.1f} mm gap along {axis} is too wide to leave and too narrow for a wedge pair: shims.")
         elif run > room:
-            loose.append(f"{name}: the wedge pair for the {gap:.1f} mm gap along {axis} is {run:.0f} mm long and its bay side is {room:.0f} mm.")
+            self.loose.append(f"{name}: the wedge pair for the {gap:.1f} mm gap along {axis} is {run:.0f} mm long and its bay side is {room:.0f} mm.")
         else:
-            strip = f"packing {packing / 8:g} in"
-            for kind, piece, label, a, b, length in (
-                    ("wedges", wedge, f"{wedge}: a pair of folding wedges closing {gap:.1f} mm beside {name}", 0, pair, run),
-                    ("packing", strip, f"{strip}: a strip behind the wedges beside {name}", pair, gap, long)):
+            for kind, piece, label, a, b, length, more in (
+                    ("wedges", wedge, f"{wedge}: a pair of folding wedges closing {gap:.1f} mm beside {name}", 0, pair, run, {}),
+                    ("packing", "packing", f"packing {packing / 8:g} in: a strip behind the wedges beside {name}", pair, gap, long,
+                     {"thicknessIn": packing / 8})):
                 if b - a > 1e-9:
                     at, size = (face + out * a if out > 0 else face - b, mid - length / 2), (b - a, length)
                     if axis == "y":
                         at, size = at[::-1], size[::-1]
-                    add(kind, piece, label, (*at, 0), (*size, int(wedge[1:]) * IN))
+                    self.add(kind, piece, label, (*at, 0), (*size, int(wedge[1:]) * IN), **more)
 
-    if is_round(zones[0][0]):  # rule 9: V cradles, each with a hold-down stacked on it up to the lid
-        part, n = zones[0][:2]
-        name, size, body = part["partNumber"], part["size"], part["bodyDiameter"]
-        x0 = L - size["length"]  # the part is against the east wall, its filler at the west end
-        axis = D6 - V_DEEP + body / 2 * sqrt(2)  # a round part sits r x sqrt(2) above the V's point
-        lanes = [(j + 0.5) * LANE * P for j in range(ny // LANE)]
-        hold, deep = f"hv6-{body:g}", body * sqrt(2) - V_DEEP  # the hold-down's own V, cut up to the body
-        wanted = max(2, 1 + ceil(size["length"] / 800))
-        every = max(1, (nx - floor(x0 / P)) // wanted)  # one cell in from the east wall, then evenly along the part
-        grooves = [k for k in (nx - 1 - every * i for i in range(wanted)) if k >= 1 and k * P - T / 2 >= x0]
-        for k in sorted(grooves if 0 < deep < D6 else []):
-            for kind, piece, z, cuts in (("cradle", "v6f", 0, {"edge": "top", "wide": V_WIDE, "deep": V_DEEP}),
-                                         ("holddown", hold, D6, {"edge": "bottom", "wide": 2 * deep, "deep": deep})):
-                add(kind, piece, f"{piece}: {'V cradle' if z == 0 else 'hold-down on the cradle'} in groove x{k}",
-                    (k * P - T / 2, -REACH, z), (T, W + 2 * REACH, D6), groove=f"x{k}", cuts=dict(cuts, at=lanes))
-        if not 0 < deep < D6:
-            unheld.append(f"{name}: a 6 in hold-down can't be cut for a {body:g} mm body.")
-        elif len(grooves) < wanted:
-            unheld.append(f"{name}: at {size['length']:g} mm it is too short to rest in {wanted} cradles on a 4 in pitch.")
-        if body != 88:
-            warnings.append(f"{hold} is not in the catalog: the hold-down is cut for 88 mm only.")
-        warnings.append("Cradle positions along a round part are a rule of thumb: check them against its collars.")
-        for y in lanes[:n]:
-            add("part", name, f"{name}: {part['description']}".rstrip(": "), (x0, y - size["width"] / 2, axis - size["height"] / 2),
-                (size["length"], size["width"], size["height"]), body=body, turn=0, bay=[L, LANE * P], gaps=[round(x0, 3), round(LANE * P - size["width"], 3)])
-            close(name, "x", x0, -1, y, x0, LANE * P, "w8")
+
+def lay_round(crate, part, n):
+    """Rule 9: round parts lie along the box in lanes of V cradles, each cradle with a hold-down stacked on it up to the lid."""
+    name, size, body = part["partNumber"], part["size"], part["bodyDiameter"]
+    nx, ny, L, W = crate.nx, crate.ny, crate.L, crate.W
+    x0 = L - size["length"]  # the part is against the east wall, its filler at the west end
+    axis = D6 - V_DEEP + body / 2 * sqrt(2)  # a round part sits r x sqrt(2) above the V's point
+    lanes = [(j + 0.5) * LANE * P for j in range(ny // LANE)]
+    hold, deep = f"hv6-{body:g}", body * sqrt(2) - V_DEEP  # the hold-down's own V, cut up to the body
+    wanted = max(2, 1 + ceil(size["length"] / 800))
+    every = max(1, (nx - floor(x0 / P)) // wanted)  # one cell in from the east wall, then evenly along the part
+    grooves = [k for k in (nx - 1 - every * i for i in range(wanted)) if k >= 1 and k * P - T / 2 >= x0]
+    for k in sorted(grooves if 0 < deep < D6 else []):
+        for kind, piece, z, cuts in (("cradle", "v6f", 0, {"edge": "top", "wide": V_WIDE, "deep": V_DEEP}),
+                                     ("holddown", hold, D6, {"edge": "bottom", "wide": 2 * deep, "deep": deep})):
+            crate.add(kind, piece, f"{piece}: {'V cradle' if z == 0 else 'hold-down on the cradle'} in groove x{k}",
+                      (k * P - T / 2, -REACH, z), (T, W + 2 * REACH, D6), groove=f"x{k}", cuts=dict(cuts, at=lanes))
+    if not 0 < deep < D6:
+        crate.unheld.append(f"{name}: a 6 in hold-down can't be cut for a {body:g} mm body.")
+    elif len(grooves) < wanted:
+        crate.unheld.append(f"{name}: at {size['length']:g} mm it is too short to rest in {wanted} cradles on a 4 in pitch.")
+    if body != 88:
+        crate.warnings.append(f"{hold} is not in the catalog: the hold-down is cut for 88 mm only.")
+    crate.warnings.append("Cradle positions along a round part are a rule of thumb: check them against its collars.")
+    for y in lanes[:n]:
+        crate.add("part", name, f"{name}: {part['description']}".rstrip(": "), (x0, y - size["width"] / 2, axis - size["height"] / 2),
+                  (size["length"], size["width"], size["height"]), body=body, turn=0, bay=[L, LANE * P], gaps=[round(x0, 3), round(LANE * P - size["width"], 3)])
+        crate.close(name, "x", x0, -1, y, x0, LANE * P, "w8")
+
+
+@dataclass
+class Zone:
+    """Where one part type goes in a box, counted in cells. Its parts stand in columns west to east and rows north to south."""
+    part: dict
+    n: int             # how many
+    turn: int          # 0 or 90
+    side: str | None   # None: the whole box is its grid; "W" or "E": one column against that end wall (rule 10)
+    sx: float          # one part's footprint along x and y, turned
+    sy: float
+    cx: int            # the cells one part takes along x and y
+    cy: int
+    gx: int            # columns and rows
+    gy: int
+    c0: int            # the cell its first column starts at
+
+
+def zone(crate, part, n, turn, side):
+    """Rules 4 and 5, or rule 10 for a strip at an end wall: the cells, columns and rows of one part type."""
+    sx, sy = footprint(part, turn)
+    cy = cells(sy)
+    if side:  # one column against an end wall, closed by its own slide across; the wall is one side, so half a board
+        cx, gx, gy = ceil((sx + T / 2) / P), 1, n
+        c0 = 0 if side == "W" else crate.nx - cx
     else:
-        plans, xs = [], set()  # xs: the x grooves that hold a slide across the box
-        for part, n, turn, side in zones:
-            sx, sy = footprint(part, turn)
-            cy = cells(sy)
-            if side:  # rule 10: one column against an end wall, closed by its own slide across
-                cx, gx, gy = ceil((sx + T / 2) / P), 1, n
-                c0 = 0 if side == "W" else nx - cx
-                xs.add(cx if side == "W" else c0)
-            else:     # rules 4 and 5
-                cx = cells(sx)
-                gx = ceil(n / (ny // cy))
-                gy, c0 = ceil(n / gx), 0
-                xs.update(cx * i for i in range(1, gx + (gx * cx < nx)))  # one more where the parts stop short of the far wall
-            plans.append((part, n, turn, side, sx, sy, cx, cy, gx, gy, c0))
-        for k in sorted(xs):
-            add("slide", "d12", f"d12: full-height slide across the box in groove x{k}", (k * P - T / 2, -REACH, 0), (T, W + 2 * REACH, H), groove=f"x{k}")
-        for part, n, turn, side, sx, sy, cx, cy, gx, gy, c0 in plans:
-            name, h = part["partNumber"], part["size"]["height"]
-            ys = [cy * j for j in range(1, gy + (gy * cy < ny))]
-            # a short slide runs from its zone's end wall to the far face of the slide that closes the zone
-            piece, lo, hi = ("d6", -REACH, L + REACH) if not side else (f"d6-{cx}", -REACH, cx * P + T / 2) if side == "W" else (f"d6-{cx}", c0 * P - T / 2, L + REACH)
-            for k in ys:
-                add("slide", piece, f"{piece}: low slide along the box in groove y{k}", (lo, k * P - T / 2, 0), (hi - lo, T, D6), groove=f"y{k}")
-                warnings.append(f"Groove y{k}: the stack stops {H - D6:.0f} mm short of the lid, so nothing holds it down.")
-            if ys and side and cx != 4:
-                warnings.append(f"{piece} (a {cx}-cell short slide) is a proposed piece, not in the catalog.")
-            for i in range(gx):
-                c = c0 + i * cx
-                west, east = c * P + T / 2 * (c in xs), (c + cx) * P - T / 2 * (c + cx in xs)
-                to_east = side == "E" or 0 < i == gx - 1 and c + cx == nx  # pushed against the east wall, fillers on its west
-                x = east - sx if to_east else west
-                if H - h <= PLAY:
-                    pass  # check 10: the lid holds it
-                elif h + BAR > H:
-                    unheld.append(f"{name}: its top is {H - h:.1f} mm under the lid, too far for the lid to hold it and too close for a bar.")
-                else:     # rule 8: one bar per column, in the groove nearest the middle of the parts
-                    over = [k for k in range(1, nx) if k not in xs and x + T / 2 <= k * P <= x + sx - T / 2]
-                    if over:
-                        k = min(over, key=lambda k: abs(k * P - x - sx / 2))
-                        add("bar", "b1.5", f"b1.5: hold-down bar across the top of {name} in groove x{k}", (k * P - T / 2, -REACH, h), (T, W + 2 * REACH, BAR), groove=f"x{k}")
-                        if ys and h < D6:
-                            unheld.append(f"{name}: its bar would run into the slides along the box, which stand higher than the part.")
-                    else:
-                        unheld.append(f"{name}: no groove passes over it, so a bar can't reach it.")
-                for j in range(min(gy, n - i * gy)):
-                    north, south = j * cy * P + T / 2 * (j * cy in ys), (j + 1) * cy * P - T / 2 * ((j + 1) * cy in ys)
-                    to_south = 0 < j == gy - 1 and (j + 1) * cy == ny
-                    y = south - sy if to_south else north
-                    gaps = [east - west - sx, south - north - sy]
-                    add("part", name, f"{name}: {part['description']}".rstrip(": "), (x, y, 0), (sx, sy, h), turn=turn,
-                        bay=[round(east - west, 3), round(south - north, 3)], gaps=[round(gap, 3) for gap in gaps])
-                    close(name, "x", x if to_east else x + sx, -1 if to_east else 1, (north + south) / 2, gaps[0], south - north, "w4")
-                    close(name, "y", y if to_south else y + sy, -1 if to_south else 1, (west + east) / 2, gaps[1], east - west, "w4")
+        cx = cells(sx)
+        gx = ceil(n / (crate.ny // cy))
+        gy, c0 = ceil(n / gx), 0
+    return Zone(part, n, turn, side, sx, sy, cx, cy, gx, gy, c0)
 
-    return {"boxType": bt, "cells": [nx, ny], "inside": [L, W, H], "outside": outside(bt), "limitKg": LIMIT[bt],
+
+def lay_grid(crate, zones):
+    """Parts on the grid: full-height slides across the box, low slides along it, a bar over each column, and wedges in every gap."""
+    nx, ny, L, W = crate.nx, crate.ny, crate.L, crate.W
+    zones = [zone(crate, *each) for each in zones]
+    xs = set()  # the x grooves that hold a slide across the box
+    for z in zones:
+        if z.side:
+            xs.add(z.cx if z.side == "W" else z.c0)
+        else:
+            xs.update(z.cx * i for i in range(1, z.gx + (z.gx * z.cx < nx)))  # one more where the parts stop short of the far wall
+    for k in sorted(xs):
+        crate.add("slide", "d12", f"d12: full-height slide across the box in groove x{k}", (k * P - T / 2, -REACH, 0), (T, W + 2 * REACH, H), groove=f"x{k}")
+    for z in zones:
+        name, h = z.part["partNumber"], z.part["size"]["height"]
+        ys = [z.cy * j for j in range(1, z.gy + (z.gy * z.cy < ny))]
+        # a short slide runs from its zone's end wall to the far face of the slide that closes the zone
+        piece, lo, hi = (("d6", -REACH, L + REACH) if not z.side else (f"d6-{z.cx}", -REACH, z.cx * P + T / 2) if z.side == "W"
+                         else (f"d6-{z.cx}", z.c0 * P - T / 2, L + REACH))
+        for k in ys:
+            crate.add("slide", piece, f"{piece}: low slide along the box in groove y{k}", (lo, k * P - T / 2, 0), (hi - lo, T, D6), groove=f"y{k}")
+            crate.warnings.append(f"Groove y{k}: the stack stops {H - D6:.0f} mm short of the lid, so nothing holds it down.")
+        if ys and z.side and z.cx != 4:
+            crate.warnings.append(f"{piece} (a {z.cx}-cell short slide) is a proposed piece, not in the catalog.")
+        for i in range(z.gx):
+            c = z.c0 + i * z.cx
+            west, east = c * P + T / 2 * (c in xs), (c + z.cx) * P - T / 2 * (c + z.cx in xs)
+            to_east = z.side == "E" or 0 < i == z.gx - 1 and c + z.cx == nx  # pushed against the east wall, fillers on its west
+            x = east - z.sx if to_east else west
+            hold_down(crate, name, x, z.sx, h, xs, ys)
+            for j in range(min(z.gy, z.n - i * z.gy)):
+                north, south = j * z.cy * P + T / 2 * (j * z.cy in ys), (j + 1) * z.cy * P - T / 2 * ((j + 1) * z.cy in ys)
+                to_south = 0 < j == z.gy - 1 and (j + 1) * z.cy == ny
+                y = south - z.sy if to_south else north
+                gaps = [east - west - z.sx, south - north - z.sy]
+                crate.add("part", name, f"{name}: {z.part['description']}".rstrip(": "), (x, y, 0), (z.sx, z.sy, h), turn=z.turn,
+                          bay=[round(east - west, 3), round(south - north, 3)], gaps=[round(gap, 3) for gap in gaps])
+                crate.close(name, "x", x if to_east else x + z.sx, -1 if to_east else 1, (north + south) / 2, gaps[0], south - north, "w4")
+                crate.close(name, "y", y if to_south else y + z.sy, -1 if to_south else 1, (west + east) / 2, gaps[1], east - west, "w4")
+
+
+def hold_down(crate, name, x, sx, h, xs, ys):
+    """Check 10 for one column of parts at x, sx long and h tall: the lid holds it, or rule 8's bar does, or it is flagged."""
+    if H - h <= PLAY:
+        return  # the lid holds it
+    if h + BAR > H:
+        crate.unheld.append(f"{name}: its top is {H - h:.1f} mm under the lid, too far for the lid to hold it and too close for a bar.")
+        return
+    over = [k for k in range(1, crate.nx) if k not in xs and x + T / 2 <= k * P <= x + sx - T / 2]
+    if not over:
+        crate.unheld.append(f"{name}: no groove passes over it, so a bar can't reach it.")
+        return
+    k = min(over, key=lambda k: abs(k * P - x - sx / 2))  # one bar per column, in the groove nearest the middle of the parts
+    crate.add("bar", "b1.5", f"b1.5: hold-down bar across the top of {name} in groove x{k}", (k * P - T / 2, -REACH, h), (T, crate.W + 2 * REACH, BAR), groove=f"x{k}")
+    if ys and h < D6:
+        crate.unheld.append(f"{name}: its bar would run into the slides along the box, which stand higher than the part.")
+
+
+def lay_out(bt, zones):
+    """One box drawn out: every piece with its place, the pick list, and what checks 9 and 10 find in it.
+    zones: [(part, how many, turn, side)]. side None = the whole box as a grid; "W" or "E" = a strip against that wall."""
+    crate = Crate(bt)
+    if is_round(zones[0][0]):
+        lay_round(crate, *zones[0][:2])
+    else:
+        lay_grid(crate, zones)
+    return {"boxType": bt, "cells": [crate.nx, crate.ny], "inside": [crate.L, crate.W, H], "outside": outside(bt), "limitKg": LIMIT[bt],
             "netKg": round(sum(part["mass"] * n for part, n, *_ in zones), 3),
             "contents": [{"partNumber": part["partNumber"], "count": n, "turn": turn, "side": side} for part, n, turn, side in zones],
-            "pieces": pieces, "pickList": dict(picks), "loose": list(dict.fromkeys(loose)), "unheld": list(dict.fromkeys(unheld)),
-            "warnings": list(dict.fromkeys(warnings))}
+            "pieces": crate.pieces, "pickList": pick_list(crate.picks), "loose": list(dict.fromkeys(crate.loose)),
+            "unheld": list(dict.fromkeys(crate.unheld)), "warnings": list(dict.fromkeys(crate.warnings))}
+
+
+def pick_list(picks):
+    """{(piece, thicknessIn): count} as the plan lists it. Only packing has a thickness: it is cut to its gap in eighths of an inch."""
+    return [{"piece": piece, "thicknessIn": thick, "count": n} for (piece, thick), n in picks.items()]
 
 
 def candidates(order):
@@ -301,7 +353,7 @@ def evaluate(order, candidate):
     types, picks = Counter(), Counter()
     for box in boxes:
         types[box["boxType"]] += box["count"]
-        picks.update({piece: n * box["count"] for piece, n in box["pickList"].items()})
+        picks.update({(pick["piece"], pick["thicknessIn"]): pick["count"] * box["count"] for pick in box["pickList"]})
     heaviest = max(boxes, key=lambda box: box["netKg"] / min(box["limitKg"], cap or inf))
     fewer = dict.fromkeys(f"{part['partNumber']}: {n} per {bt} by weight where {fit} fit." for bt, zones, _ in specs for part, _, turn, side in zones
                           if not side for n, _, fit in [capacity(bt, part, cap, turn)] if fit > n)
@@ -312,7 +364,7 @@ def evaluate(order, candidate):
         "name": " + ".join(f"{types[bt]} × {bt}" for bt in reversed(BOXES) if types[bt]),
         "how": "Two part types zoned in one box" if any(len(box["contents"]) > 1 for box in boxes) else "One part type per box",
         "boxes": boxes, "boxCount": sum(types.values()), "netKg": round(sum(box["netKg"] * box["count"] for box in boxes), 3),
-        "volumeM3": round(sum(volume(box["boxType"]) * box["count"] for box in boxes), 3), "pickList": dict(picks),
+        "volumeM3": round(sum(volume(box["boxType"]) * box["count"] for box in boxes), 3), "pickList": pick_list(picks),
         "checks": [
             check(8, "pass", " ".join([weight, *fewer])),
             check(9, "flag" if loose else "pass", some(loose) or "Every gap is 3 mm or less, or closed by a wedge pair and packing."),
@@ -323,14 +375,14 @@ def evaluate(order, candidate):
 
 
 def order_checks(order):
-    """Checks 1 to 8 on the order itself -> (the checks, why the order stops here or None)."""
+    """Checks 1 to 8 on the order itself -> (the checks, the outcome that stops it here or None)."""
     lines, cap = items(order), order["shipping"]["maxBoxMass"]
     checks = [check(1, "pass", "Every line has a whole quantity, sizes in mm and masses in kg.")]
     # read_package.py makes these three on a customer's package of files
     checks += [check(n, "skipped", "Not run on the order: files are checked as they are read into the form, and what they disagree on shows under the part.") for n in (2, 3, 4)]
     unknown = [part["partNumber"] for part, _ in lines if not part["mass"]]
     if unknown:
-        return checks + [check(5, "fail", f"No mass for {', '.join(unknown)}: ask the customer.")], "ask"
+        return checks + [check(5, "fail", f"No mass for {', '.join(unknown)}: ask the customer.")], "ask_customer"
     checks.append(check(5, "pass", "Every part has a mass."))
     net, longest = sum(part["mass"] * n for part, n in lines), max(max(part["size"].values()) for part, _ in lines)
     small = net <= CARTON[0] and longest <= CARTON[1]
@@ -338,16 +390,16 @@ def order_checks(order):
                         + ("a heavy-duty carton may be enough." if small else "it needs a crate.")))
     misfits = [part["partNumber"] for part, _ in lines if not any(capacity(bt, part, None)[2] for bt in BOXES)]
     if misfits:
-        return checks + [check(7, "fail", f"{', '.join(misfits)} fits none of the stock boxes (304.8 mm inside, B64 the largest): custom crate.")], "custom crate"
+        return checks + [check(7, "fail", f"{', '.join(misfits)} fits none of the stock boxes (304.8 mm inside, B64 the largest): custom crate.")], "custom_crate"
     checks.append(check(7, "pass", "Every part fits a stock box."))
     heavy = [part["partNumber"] for part, _ in lines if not any(capacity(bt, part, cap)[0] for bt in BOXES)]
     if heavy:
-        return checks + [check(8, "fail", f"One {', '.join(heavy)} is over the weight limit of every box it fits: ask how it will be handled.")], "over the limit"
+        return checks + [check(8, "fail", f"One {', '.join(heavy)} is over the weight limit of every box it fits: ask how it will be handled.")], "over_limit"
     return checks, None
 
 
 def stopped(checks, stop):
-    return {"outcome": stop, "summary": checks[-1]["reason"], "checks": checks, "strategies": [], "dropped": [], "tried": 0, "found": 0}
+    return {**SCHEMA, "outcome": stop, "summary": checks[-1]["reason"], "checks": checks, "strategies": [], "dropped": [], "tried": 0, "found": 0}
 
 
 def rank(order, checks, results):
@@ -366,12 +418,12 @@ def rank(order, checks, results):
     ranked = ranked[:KEEP]
     if carton:
         ranked.append({"name": "Carton, no crate", "how": "Small and light enough for a heavy-duty carton", "boxes": [], "boxCount": 0,
-                       "netKg": round(sum(part["mass"] * n for part, n in items(order)), 3), "volumeM3": 0, "pickList": {}, "checks": [],
+                       "netKg": round(sum(part["mass"] * n for part, n in items(order)), 3), "volumeM3": 0, "pickList": [], "checks": [],
                        "warnings": ["A carton isn't designed here: its size and padding are the packer's choice."]})
     for number, strategy in enumerate(ranked, 1):
         strategy.update(rank=number, checks=checks + strategy["checks"])
     best = ranked[0]
-    return {"outcome": "strategies" if best["boxes"] else "carton", "summary": f"{best['name']}: {best['how'].lower()}.",
+    return {**SCHEMA, "outcome": "crates" if best["boxes"] else "carton", "summary": f"{best['name']}: {best['how'].lower()}.",
             "checks": checks, "strategies": ranked, "dropped": dropped, "tried": len(results), "found": len(distinct)}
 
 

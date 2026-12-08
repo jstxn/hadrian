@@ -1,26 +1,26 @@
 [
   {"name": "1 bracket", "order": {
-    "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
+    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
     "lines": [{"line": 1, "partNumber": "PART-001", "quantity": 1}],
     "parts": [{"partNumber": "PART-001", "description": "Machined steel bracket", "size": {"length": 360, "width": 220, "height": 258}, "mass": 21.5}],
     "shipping": {"maxBoxMass": null}}},
   {"name": "4 housings", "order": {
-    "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
+    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
     "lines": [{"line": 1, "partNumber": "PART-003", "quantity": 4}],
     "parts": [{"partNumber": "PART-003", "description": "Irregular aluminum housing", "size": {"length": 435, "width": 445, "height": 254}, "mass": 11.8}],
     "shipping": {"maxBoxMass": null}}},
   {"name": "2 shafts", "order": {
-    "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
+    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
     "lines": [{"line": 1, "partNumber": "PART-002", "quantity": 2}],
     "parts": [{"partNumber": "PART-002", "description": "Long steel shaft", "size": {"length": 1530, "width": 172, "height": 172}, "mass": 27, "bodyDiameter": 88}],
     "shipping": {"maxBoxMass": null}}},
   {"name": "8 brackets", "order": {
-    "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
+    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
     "lines": [{"line": 1, "partNumber": "PART-001", "quantity": 8}],
     "parts": [{"partNumber": "PART-001", "description": "Machined steel bracket", "size": {"length": 360, "width": 220, "height": 258}, "mass": 21.5}],
     "shipping": {"maxBoxMass": null}}},
   {"name": "Mixed: 2 shafts, 2 housings, 3 brackets", "order": {
-    "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
+    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
     "lines": [{"line": 1, "partNumber": "PART-002", "quantity": 2}, {"line": 2, "partNumber": "PART-003", "quantity": 2},
               {"line": 3, "partNumber": "PART-001", "quantity": 3}],
     "parts": [{"partNumber": "PART-002", "description": "Long steel shaft", "size": {"length": 1530, "width": 172, "height": 172}, "mass": 27, "bodyDiameter": 88},
@@ -28,7 +28,7 @@
               {"partNumber": "PART-001", "description": "Machined steel bracket", "size": {"length": 360, "width": 220, "height": 258}, "mass": 21.5}],
     "shipping": {"maxBoxMass": null}}},
   {"name": "200 plates", "order": {
-    "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
+    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
     "lines": [{"line": 1, "partNumber": "CG-101", "quantity": 200}],
     "parts": [{"partNumber": "CG-101", "description": "Cable pass-through plate", "size": {"length": 100, "width": 50, "height": 4}, "mass": 0.046}],
     "shipping": {"maxBoxMass": 23}}}

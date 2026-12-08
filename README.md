@@ -38,6 +38,7 @@ cd crate-designer && npm run build
 | Path | What it is |
 |---|---|
 | `docs/process-pipeline/` | How it works, in four sheets: the whole flow, reading the input, planning the crates, laying out a crate. Start here. |
+| `docs/schema/` | The order the service takes and the plan it gives back, as JSON Schema. `pipeline/schema.py` writes them, and a test fails when they fall behind it. |
 | `docs/screenshots/` | The app with the sample order, from bringing the parts in to the printed packing plan, plus the carton answer for a small order. |
 | `docs/HANDOFF.md` | Research from before the build (the brief, the sample parts, crate basics, open questions) and the crate model's status. |
 | `docs/brief/` | The assignment as given: the brief and the sample parts. |

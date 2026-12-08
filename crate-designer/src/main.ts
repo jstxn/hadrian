@@ -2,18 +2,20 @@
 // The crates show all at once as pictures; from there one opens in 3D, and the plan opens as a sheet to print.
 // What a packer needs (piece codes, checks, other plans) and earlier runs are folded away.
 // Every rule lives in the service (pipeline/app.py and planner.py); this only sends an order and shows what comes back.
-import { createView, pictures, type Box } from './view.ts';
+import { createView, pictures, type Box, type Pick } from './view.ts';
 
 interface Check { n: number; name: string; result: 'pass' | 'flag' | 'fail' | 'skipped'; reason: string }
 interface Strategy {
   rank: number; name: string; how: string; boxes: Box[]; boxCount: number; netKg: number; volumeM3: number;
-  pickList: Record<string, number>; checks: Check[]; warnings: string[];
+  pickList: Pick[]; checks: Check[]; warnings: string[];
 }
 interface Result {
-  outcome: string; summary: string; checks: Check[]; strategies: Strategy[];
+  schema: 'plan'; schemaVersion: '1.0.0';
+  outcome: 'crates' | 'carton' | 'ask_customer' | 'custom_crate' | 'over_limit'; summary: string; checks: Check[]; strategies: Strategy[];
   dropped: { name: string; how: string; reason: string }[]; tried: number; found: number;
 }
 interface Order {
+  schema: 'order'; schemaVersion: '1.0.0';
   lines: { line: number; partNumber: string; quantity: number }[];
   parts: { partNumber: string; description: string; size: { length: number; width: number; height: number }; mass: number | null; bodyDiameter: number | null }[];
   shipping: { maxBoxMass: number | null };
@@ -202,6 +204,7 @@ function typed(text: string) {
 }
 
 const order = () => ({
+  schema: 'order',
   schemaVersion: '1.0.0',
   units: { length: 'mm', mass: 'kg' },
   lines: rows.map((row, i) => ({ line: i + 1, partNumber: row.partNumber.trim(), quantity: typed(row.quantity) })),
@@ -281,7 +284,8 @@ const holds = (box: Box, order?: Order) => box.contents.map((c) => {
 }).join(', ') + (box.count > 1 ? ' each' : '');
 const capital = (sentence: string) => sentence.charAt(0).toUpperCase() + sentence.slice(1);
 const crates = (n: number) => `${n === 1 ? 'One' : n} crate${n === 1 ? '' : 's'}`;
-const picks = (list: Record<string, number>) => h('table', {}, h('tbody', {}, ...Object.entries(list).map(([piece, n]) => h('tr', {}, h('td', {}, piece), h('td', {}, String(n))))));
+const picks = (list: Pick[]) => h('table', {}, h('tbody', {}, ...list.map((pick) =>
+  h('tr', {}, h('td', {}, pick.thicknessIn == null ? pick.piece : `${pick.piece} ${pick.thicknessIn} in`), h('td', {}, String(pick.count))))));
 const tr = (cell: 'th' | 'td', ...cells: Child[]) => h('tr', {}, ...cells.map((each) => h(cell, {}, each)));
 
 /** Everything the open job has to show: the answer and its crates, one crate in 3D, and the sheet to print. */
