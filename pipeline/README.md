@@ -38,11 +38,11 @@ Open http://localhost:5173/, drop a zip or part files on the page (try `fixtures
 (point at a piece to see what it is; click a crate, or its card, to pick it), beside the picked crate's sizes and the packing
 pieces that go in it, by code, size and count.
 "Customer plan" gives the plan as one sheet for the customer, "Factory packet" as a cover and a step-by-step sheet per crate for the packers, and Orders lists every order sent.
-Jobs are kept in memory, so a restart of the service forgets them. It starts each time with twenty-one sample orders
+Jobs are kept in memory, so a restart of the service forgets them. It starts each time with five sample orders
 (`fixtures/sample-orders.json`) already listed, each titled by the one thing it shows: three crates of three sizes, two
-part types zoned in one box, flat parts in layers (one to three part types, one layer to seven, and what limits a stack:
-room for a bar or the lid, and the weight limit), round parts on cradles, a split the score decides, a carton,
-a custom crate, a flagged one and more.
+part types zoned in one box (the brief's parts, the shafts on V cradles), three part types stacked in layers, many alike
+parts in one big box, and a carton. The tests plan these and sixteen more (`tests/orders.json`): one layer to seven and
+what limits a stack, a split the score decides, a custom crate, a flagged one and more.
 
 ## Tests
 

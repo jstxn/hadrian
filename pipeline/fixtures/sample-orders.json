@@ -17,91 +17,6 @@
               {"partNumber": "PART-003", "description": "Irregular aluminum housing", "size": {"length": 435, "width": 445, "height": 254}, "mass": 11.8, "material": "6061-T6 aluminum"},
               {"partNumber": "PART-001", "description": "Machined steel bracket", "size": {"length": 360, "width": 220, "height": 258}, "mass": 21.5, "material": "4140 steel"}],
     "shipping": {"maxBoxMass": null}}},
-  {"name": "Round parts on V cradles", "order": {
-    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
-    "lines": [{"line": 1, "partNumber": "PART-002", "quantity": 2}],
-    "parts": [{"partNumber": "PART-002", "description": "Long steel shaft", "size": {"length": 1530, "width": 172, "height": 172}, "mass": 27, "bodyDiameter": 88, "material": "4140 steel"}],
-    "shipping": {"maxBoxMass": null}}},
-  {"name": "Irregular parts packed by their bounding box", "order": {
-    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
-    "lines": [{"line": 1, "partNumber": "PART-003", "quantity": 4}],
-    "parts": [{"partNumber": "PART-003", "description": "Irregular aluminum housing", "size": {"length": 435, "width": 445, "height": 254}, "mass": 11.8, "material": "6061-T6 aluminum"}],
-    "shipping": {"maxBoxMass": null}}},
-  {"name": "One part, turned a quarter turn to fit a B16", "order": {
-    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
-    "lines": [{"line": 1, "partNumber": "PART-001", "quantity": 1}],
-    "parts": [{"partNumber": "PART-001", "description": "Machined steel bracket", "size": {"length": 360, "width": 220, "height": 258}, "mass": 21.5, "material": "4140 steel"}],
-    "shipping": {"maxBoxMass": null}}},
-  {"name": "Many alike parts in one big box", "order": {
-    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
-    "lines": [{"line": 1, "partNumber": "PART-001", "quantity": 8}],
-    "parts": [{"partNumber": "PART-001", "description": "Machined steel bracket", "size": {"length": 360, "width": 220, "height": 258}, "mass": 21.5, "material": "4140 steel"}],
-    "shipping": {"maxBoxMass": null}}},
-  {"name": "Heavy parts sharing one crate", "order": {
-    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
-    "lines": [{"line": 1, "partNumber": "EM-75", "quantity": 3}],
-    "parts": [{"partNumber": "EM-75", "description": "Electric motor, 7.5 kW", "size": {"length": 420, "width": 250, "height": 255}, "mass": 45, "material": "cast iron frame"}],
-    "shipping": {"maxBoxMass": null}}},
-  {"name": "An uneven split: 3 cylinders as 2 + 1", "order": {
-    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
-    "lines": [{"line": 1, "partNumber": "HC-900", "quantity": 3}],
-    "parts": [{"partNumber": "HC-900", "description": "Hydraulic cylinder", "size": {"length": 900, "width": 110, "height": 110}, "mass": 22, "material": "chrome-plated steel", "bodyDiameter": 100}],
-    "shipping": {"maxBoxMass": null}}},
-  {"name": "Small boxes or one big one: the score decides", "order": {
-    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
-    "lines": [{"line": 1, "partNumber": "VB-64", "quantity": 6}],
-    "parts": [{"partNumber": "VB-64", "description": "Valve body", "material": "316 stainless steel", "size": {"length": 205, "width": 160, "height": 155}, "mass": 14.5}],
-    "shipping": {"maxBoxMass": null}}},
-  {"name": "A flag outweighs a cheaper box", "order": {
-    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
-    "lines": [{"line": 1, "partNumber": "HM-2041", "quantity": 4}],
-    "parts": [{"partNumber": "HM-2041", "description": "Hydraulic manifold block", "material": "6061-T6 aluminum", "size": {"length": 380, "width": 185, "height": 120}, "mass": 12.5}],
-    "shipping": {"maxBoxMass": null}}},
-  {"name": "No crate: a carton will do", "order": {
-    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
-    "lines": [{"line": 1, "partNumber": "CG-101", "quantity": 200}],
-    "parts": [{"partNumber": "CG-101", "description": "Cable pass-through plate", "size": {"length": 100, "width": 50, "height": 4}, "mass": 0.046, "material": "6061-T6 aluminum"}],
-    "shipping": {"maxBoxMass": 23}}},
-  {"name": "Too long for any box: a custom crate", "order": {
-    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
-    "lines": [{"line": 1, "partNumber": "SP-1900", "quantity": 2}],
-    "parts": [{"partNumber": "SP-1900", "description": "Wing spar fitting", "material": "7075-T6 aluminum", "size": {"length": 1900, "width": 300, "height": 200}, "mass": 42}],
-    "shipping": {"maxBoxMass": null}}},
-  {"name": "Flagged: a part too tall to hold down", "order": {
-    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
-    "lines": [{"line": 1, "partNumber": "GB-501", "quantity": 1}],
-    "parts": [{"partNumber": "GB-501", "description": "Gearbox housing, tall", "material": "6061-T6 aluminum", "size": {"length": 560, "width": 420, "height": 280}, "mass": 36}],
-    "shipping": {"maxBoxMass": null}}},
-  {"name": "Thin cover plates, seven layers high in one B24", "order": {
-    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
-    "lines": [{"line": 1, "partNumber": "CP-250", "quantity": 16}],
-    "parts": [{"partNumber": "CP-250", "description": "Cover plate", "size": {"length": 250, "width": 250, "height": 10}, "mass": 1.7, "material": "6061-T6 aluminum"}],
-    "shipping": {"maxBoxMass": null}}},
-  {"name": "Under a deck a layer is a column short: 6 below, 9 on top", "order": {
-    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
-    "lines": [{"line": 1, "partNumber": "FL-250", "quantity": 15}],
-    "parts": [{"partNumber": "FL-250", "description": "Pipe flange", "size": {"length": 250, "width": 250, "height": 40}, "mass": 7.2, "material": "A105 carbon steel"}],
-    "shipping": {"maxBoxMass": null}}},
-  {"name": "Two layers that end at the lid: the lid holds them, no bar", "order": {
-    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
-    "lines": [{"line": 1, "partNumber": "BC-230", "quantity": 6}],
-    "parts": [{"partNumber": "BC-230", "description": "Bearing cap", "size": {"length": 230, "width": 230, "height": 138}, "mass": 7, "material": "cast aluminum"}],
-    "shipping": {"maxBoxMass": null}}},
-  {"name": "119 mm parts: two layers, a bar over the top one", "order": {
-    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
-    "lines": [{"line": 1, "partNumber": "VC-119", "quantity": 4}],
-    "parts": [{"partNumber": "VC-119", "description": "Valve cover, low", "size": {"length": 300, "width": 200, "height": 119}, "mass": 7, "material": "cast aluminum"}],
-    "shipping": {"maxBoxMass": null}}},
-  {"name": "125 mm parts: too tall for a second layer", "order": {
-    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
-    "lines": [{"line": 1, "partNumber": "VC-125", "quantity": 4}],
-    "parts": [{"partNumber": "VC-125", "description": "Valve cover", "size": {"length": 300, "width": 200, "height": 125}, "mass": 7, "material": "cast aluminum"}],
-    "shipping": {"maxBoxMass": null}}},
-  {"name": "Heavy plates: the weight limit stops the layers at 7", "order": {
-    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
-    "lines": [{"line": 1, "partNumber": "DP-300", "quantity": 7}],
-    "parts": [{"partNumber": "DP-300", "description": "Die plate", "size": {"length": 300, "width": 300, "height": 40}, "mass": 28.3, "material": "P20 tool steel"}],
-    "shipping": {"maxBoxMass": null}}},
   {"name": "Three part types in three layers, the heaviest lowest", "order": {
     "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
     "lines": [{"line": 1, "partNumber": "SG-320", "quantity": 4}, {"line": 2, "partNumber": "FL-250", "quantity": 6}, {"line": 3, "partNumber": "LC-410", "quantity": 2}],
@@ -109,10 +24,14 @@
               {"partNumber": "FL-250", "description": "Pipe flange", "size": {"length": 250, "width": 250, "height": 40}, "mass": 7.2, "material": "A105 carbon steel"},
               {"partNumber": "LC-410", "description": "Lid cover", "size": {"length": 410, "width": 300, "height": 30}, "mass": 4.2, "material": "6061-T6 aluminum"}],
     "shipping": {"maxBoxMass": null}}},
-  {"name": "A wide light panel on a deck over small heavy hubs", "order": {
+  {"name": "Many alike parts in one big box", "order": {
     "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
-    "lines": [{"line": 1, "partNumber": "HB-200", "quantity": 6}, {"line": 2, "partNumber": "PN-900", "quantity": 1}],
-    "parts": [{"partNumber": "HB-200", "description": "Pump hub", "size": {"length": 200, "width": 200, "height": 80}, "mass": 12, "material": "4140 steel"},
-              {"partNumber": "PN-900", "description": "Guard panel", "size": {"length": 900, "width": 900, "height": 20}, "mass": 6, "material": "6061-T6 aluminum"}],
-    "shipping": {"maxBoxMass": null}}}
+    "lines": [{"line": 1, "partNumber": "PART-001", "quantity": 8}],
+    "parts": [{"partNumber": "PART-001", "description": "Machined steel bracket", "size": {"length": 360, "width": 220, "height": 258}, "mass": 21.5, "material": "4140 steel"}],
+    "shipping": {"maxBoxMass": null}}},
+  {"name": "No crate: a carton will do", "order": {
+    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
+    "lines": [{"line": 1, "partNumber": "CG-101", "quantity": 200}],
+    "parts": [{"partNumber": "CG-101", "description": "Cable pass-through plate", "size": {"length": 100, "width": 50, "height": 4}, "mass": 0.046, "material": "6061-T6 aluminum"}],
+    "shipping": {"maxBoxMass": 23}}}
 ]

@@ -5,7 +5,7 @@
 The form can be filled from the customer's own files (import_parts.py). It posts an order: what the planner needs from
 a customer's submission (fixtures/cable-guide-submission.json is a whole one), that is each part's size, mass and, for
 a round part, its body diameter, and how many of each. schema.py declares the order and everything sent back, and
-fixtures/sample-orders.json has twenty-one orders, each titled by what it shows, and a new service lists each one as sent. Nothing is stored: the jobs
+fixtures/sample-orders.json has five orders, each titled by what it shows, and a new service lists each one as sent. Nothing is stored: the jobs
 live in this process.
 """
 import itertools
