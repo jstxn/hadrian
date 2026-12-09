@@ -117,7 +117,9 @@ def stacked(lines, cap, box, turn):
         return specs and (shipped(specs), bt, specs)
 
     options = [o for o in map(option, [box] if box else BOXES) if o] or [o for o in map(option, BOXES) if o]
-    return separate([line for line in lines if is_round(line[0])], cap, box, turn) + (min(options, key=lambda o: o[0])[2] if options else [])
+    if not options:  # no one box type stacks them all: this way doesn't pack the order, rather than packing some of it
+        return []
+    return separate([line for line in lines if is_round(line[0])], cap, box, turn) + min(options, key=lambda o: o[0])[2]
 
 
 GROUPINGS = {"separate": separate, "zoned": zoned, "stacked": stacked}  # how a candidate puts part types in boxes, by name

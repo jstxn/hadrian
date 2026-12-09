@@ -138,17 +138,20 @@ class AgainstTheEngine(unittest.TestCase):
 
 class Checks(unittest.TestCase):
     def test_an_order_that_cannot_be_planned_stops_at_its_check(self):
-        cases = [  # what is wrong, the order, the outcome, the check that fails
-            ("no mass", order((BRACKET, 1), mass=None), "ask_customer", 5),
-            ("too tall for the set", order((BRACKET, 1), size={"length": 360, "width": 220, "height": 310}), "custom_crate", 7),
-            ("too long for the set", order((BRACKET, 1), size={"length": 1700, "width": 220, "height": 258}), "custom_crate", 7),
-            ("one part over the handling limit", order((BRACKET, 1), cap=20), "over_limit", 8),
+        cases = [  # what is wrong, the order, the outcome, the check that fails, and the cause its reason names
+            ("no mass", order((BRACKET, 1), mass=None), "ask_customer", 5, "No mass for PART-001"),
+            ("too tall for the set", order((BRACKET, 1), size={"length": 360, "width": 220, "height": 310}), "custom_crate", 7, "310 mm tall"),
+            ("too long for the set", order((BRACKET, 1), size={"length": 1700, "width": 220, "height": 258}), "custom_crate", 7, "1605 × 792 mm (B64)"),
+            ("too wide for the long box, too long for the square one", order((BRACKET, 1), size={"length": 1200, "width": 800, "height": 5}), "custom_crate", 7, "995 × 995 mm (B40)"),
+            ("one part over the handling limit", order((BRACKET, 1), cap=20), "over_limit", 8, "the 20 kg this order allows"),
+            ("one part over every box's own limit", order((BRACKET, 1), mass=300), "over_limit", 8, "at most 250 kg"),
         ]
-        for name, bad, outcome, n in cases:
+        for name, bad, outcome, n, cause in cases:
             with self.subTest(name):
                 result = planner.plan(bad)
                 self.assertEqual((result["outcome"], result["strategies"]), (outcome, []))
                 self.assertEqual((result["checks"][-1]["n"], result["checks"][-1]["result"]), (n, "fail"))
+                self.assertIn(cause, result["summary"])
 
     def test_a_part_takes_half_a_board_less_against_an_end_wall_than_in_a_grid(self):
         wide = {**BRACKET, "size": {"length": 395, "width": 220, "height": 258}}  # 395 + 19.05 runs into a fifth cell, 395 + 9.525 doesn't
@@ -238,6 +241,19 @@ class Layers(unittest.TestCase):
                 best = self.best(name)
                 self.assertEqual((best["name"], best["how"]), ("1 × B40", "Part types stacked in layers"))
                 self.assertEqual([(c["partNumber"], c["count"], c["layer"]) for c in best["boxes"][0]["contents"]], layers)
+
+    def test_every_plan_ships_the_whole_order_where_stacking_cant_take_every_part(self):
+        # turned a quarter, the long part goes in no box: stacking that way packs none of it, and must drop out, not ship the rest
+        long, short = ({"partNumber": pn, "description": "", "material": "", "size": dict(zip(("length", "width", "height"), size)), "mass": kg, "bodyDiameter": None}
+                       for pn, size, kg in (("LONG", (1373.1, 181, 46), 16.3), ("SHORT", (600.7, 180.9, 48.7), 3.92)))
+        for lines in (((long, 2), (short, 1)), ((long, 2), (short, 1), (SHAFT, 2))):
+            with self.subTest([part["partNumber"] for part, _ in lines]):
+                for strategy in planner.plan(order(*lines))["strategies"]:
+                    shipped = Counter()
+                    for box in strategy["boxes"]:
+                        for content in box["contents"]:  # a part type in two layers is two lines
+                            shipped[content["partNumber"]] += content["count"] * box["count"]
+                    self.assertEqual(shipped, Counter({part["partNumber"]: n for part, n in lines}), strategy["name"])
 
 
 class Priorities(unittest.TestCase):

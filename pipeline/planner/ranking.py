@@ -72,6 +72,8 @@ def rank(order, checks, results):
     def flags(strategy):
         return [c for c in strategy["checks"] if c["result"] == "flag"]
 
+    tried, results = len(results), [r for r in results if r]  # None: a way the order doesn't pack
+
     # volume and boxes against the leanest plan found, among those no check flags if there are any
     base = [r["measures"] for r in results if not r["measures"]["checks"]] or [r["measures"] for r in results]
     least, fewest = min(m["volume"] for m in base), min(m["boxes"] for m in base)
@@ -96,7 +98,7 @@ def rank(order, checks, results):
         strategy.update(rank=number, checks=checks + strategy["checks"])
     best = ranked[0]
     return {**SCHEMA, "outcome": "crates" if best["boxes"] else "carton", "summary": f"{best['name']}: {best['how'].lower()}.",
-            "checks": checks, "strategies": ranked, "dropped": dropped, "tried": len(results), "found": len(distinct)}
+            "checks": checks, "strategies": ranked, "dropped": dropped, "tried": tried, "found": len(distinct)}
 
 
 def stopped(checks, stop):
