@@ -59,10 +59,21 @@ class WhatTheFilesSay(unittest.TestCase):
                 import_parts.read_glb(glb({"scenes": [{"nodes": [0]}], "nodes": nodes, "meshes": []}))
 
     def test_what_cannot_be_read_is_named_not_dropped(self):
+        pkg = {Path(k).name: v for k, v in read_package.load_zip(FIXTURES / "cable-guide-fixture.zip").items()}
+        drawing, bom = next(n for n in pkg if n.endswith(".pdf")), next(n for n in pkg if n.endswith(".csv"))
+        step = next(v for n, v in pkg.items() if n.endswith(".step")).replace(b"VERTEX_POINT('',#", b"VERTEX_POINT('',#9999", 1)
+        huge = {"scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0}], "meshes": [{"primitives": [{"attributes": {"POSITION": 0}}]}],
+                "accessors": [{"min": [0, 0, 0], "max": [10**400, 1, 1]}]}  # a whole number too big for a float
+        odd = [("model-list.json", json.dumps({"parts": [{"id": "A", "model": ["x.glb"]}]}).encode()),
+               ("name-number.json", json.dumps({"parts": [{"id": "A", "name": 5, "dimensions_mm": [1, 2, 3]}]}).encode()),
+               ("deep.json", b"[" * 10**5 + b"]" * 10**5),
+               ("node-list.glb", glb({"scenes": [{"nodes": [0]}], "nodes": [[1]]})), ("huge.glb", glb(huge)),
+               ("dangling.step", step), (drawing, pkg[drawing]), (bom, pkg[bom])]  # a package whose model points at nothing
         out = import_parts.read_files([("notes.txt", b"hello"), ("broken.glb", b"glTF"), ("other.json", b'{"a": 1}'),
-                                       *load(FIXTURES / "cable-guide-submission.json")])
+                                       *load(FIXTURES / "cable-guide-submission.json"), *odd])
         self.assertEqual(out["parts"], [])
-        self.assertEqual({s["name"] for s in out["skipped"]}, {"notes.txt", "broken.glb", "other.json", "cable-guide-submission.json"})
+        self.assertEqual({s["name"] for s in out["skipped"]},
+                         {"notes.txt", "broken.glb", "other.json", "cable-guide-submission.json", *(name for name, _ in odd)})
 
     def test_a_zip_that_unpacks_too_large_is_refused_before_it_is_read(self):
         packed = io.BytesIO()
@@ -110,6 +121,10 @@ class WhatTheFilesSay(unittest.TestCase):
     def test_parts_json_rejects_booleans_and_non_finite_numbers(self):
         bool_json = json.dumps({"parts": [{"id": "P-1", "mass_kg": True, "dimensions_mm": [True, 10, 20]}]}).encode()
         out = import_parts.read_files([("parts.json", bool_json)])
+        self.assertEqual((out["parts"][0]["mass"], out["parts"][0]["size"]), (None, None))
+
+        huge = json.dumps({"parts": [{"id": "P-1", "mass_kg": 10**400, "dimensions_mm": [10**400, 10, 20]}]}).encode()
+        out = import_parts.read_files([("parts.json", huge)])  # too big for a float: no value, not a crash
         self.assertEqual((out["parts"][0]["mass"], out["parts"][0]["size"]), (None, None))
 
         for bad in (b'{"parts": [{"id": "P-1", "mass_kg": Infinity}]}', b'{"parts": [{"id": "P-1", "mass_kg": NaN}]}'):

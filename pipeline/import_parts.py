@@ -11,6 +11,7 @@ import json
 import math
 import re
 import struct
+import sys
 import zipfile
 import zlib
 from itertools import product
@@ -21,8 +22,8 @@ from read_package import need
 
 MAX_FILES = 200
 TO_MM = {"mm": 1, "m": 1000, "in": 25.4}
-# a model file comes from outside: anything it gets wrong ends here, as "we couldn't read it"
-UNREADABLE = (ValueError, KeyError, IndexError, TypeError, struct.error, RecursionError)
+# a customer's file comes from outside: anything it gets wrong ends here, as "we couldn't read it"
+UNREADABLE = (ValueError, KeyError, IndexError, TypeError, AttributeError, OverflowError, struct.error, RecursionError)
 
 
 def _reject_constant(token):
@@ -36,7 +37,8 @@ def load_json(data):
 
 def positive_number(value):
     """True for a finite positive int/float, excluding booleans."""
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value > 0
+    # compared, not passed to math.isfinite: a whole number too big for a float would raise there
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 < value <= sys.float_info.max
 
 
 def unpack(files):
@@ -113,10 +115,13 @@ def parts_file(data):
     """A parts file as the sample set has it: {"parts": [{"id", "name", "model", "mass_kg", "dimensions_mm"}], ...}, or None."""
     try:
         doc = load_json(data)
-    except ValueError:
+    except UNREADABLE:
         return None
     listed = doc.get("parts") if isinstance(doc, dict) else None
-    return doc if isinstance(listed, list) and listed and all(isinstance(p, dict) and p.get("id") for p in listed) else None
+
+    def known(p):  # a part with an id, whose name and model, when given, are text
+        return isinstance(p, dict) and p.get("id") and all(isinstance(p.get(key) or "", str) for key in ("name", "model"))
+    return doc if isinstance(listed, list) and listed and all(known(p) for p in listed) else None
 
 
 def row(number, description="", size=None, mass=None, body=None, source=(), material=""):
@@ -197,8 +202,8 @@ def read_files(files):
                 entry["notes"] += doc["issues"] + ([] if unit in TO_MM else [f"The drawing's sizes are in {unit}: check them."])
                 parts.append(entry)
             drawings = steps = lists = []
-        except ValueError as error:
-            problem = str(error)
+        except UNREADABLE as error:
+            problem = str(error) if isinstance(error, ValueError) else "Package: we couldn't read one of its files."
     for name, data in steps:
         try:
             model = read_package.read_step(data.decode("latin-1"))
