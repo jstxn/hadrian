@@ -47,7 +47,7 @@ const amount = (text: string) => {
   const value = typed(text);
   return typeof value === 'number' && value > 0 ? value : 0;
 };
-const missing = (row: Row) => FIELDS.filter((field) => field.needed && !row[field.key].trim());
+const missing = (row: Row) => FIELDS.filter((field) => field.needed && (field.key === 'partNumber' ? !row[field.key].trim() : !amount(row[field.key]))); // a size, weight or count is there once it reads as a number above 0
 
 /** The line under an imported row: where its values were read, and what the files leave open. */
 function note(row: Row) {

@@ -43,7 +43,7 @@ async function route() {
   if (open?.job.id !== id && !(await watch(id))) {
     history.replaceState(null, '', '#/orders'); // the address of an order that is gone is not one to come back to
     await route();
-    return showErrors([{ loc: ['', 'Order'], msg: 'the planner no longer has this one. It keeps orders only until it restarts.' }]);
+    return showErrors([{ loc: ['', 'Order'], msg: 'the planner no longer has this one. It keeps the latest 50 orders, and only until it restarts.' }]);
   }
   go(part === 'customer' || part === 'factory' ? part : 'crates');
 }

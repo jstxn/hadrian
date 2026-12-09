@@ -72,4 +72,9 @@ cd crate-designer && npm run build && node --test src/crate/steps.test.ts
 - The planner weighs the parts only. The page estimates what the box and its packing weigh from `crate-designer/src/crate/materials.ts`, and nothing is checked against that.
 - Layers rest on a deck carried by the slides below it, so a layer with a deck on it keeps a cell clear of each end wall.
   A cleat on the wall would win that cell back (eight flanges would fit two B16s instead of two B24s); it isn't built.
-- Nothing is stored. Jobs live in the service's memory and are gone when it restarts; it starts again with the sample orders listed.
+- Parts ship the way up they are given: one taller than a box's 304.8 mm inside needs a custom crate, even where it would
+  fit lying down.
+- The factory packet's pick list has a column for each crate layout. An order with ten or so different layouts makes it
+  cramped, though it still fits the page.
+- Nothing is stored. Jobs live in the service's memory, the latest 50 of them, and are gone when it restarts; it starts
+  again with the sample orders listed.
