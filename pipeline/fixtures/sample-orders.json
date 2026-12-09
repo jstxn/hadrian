@@ -1,4 +1,11 @@
 [
+  {"name": "Three part types in three layers, the heaviest lowest", "order": {
+    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
+    "lines": [{"line": 1, "partNumber": "SG-320", "quantity": 4}, {"line": 2, "partNumber": "FL-250", "quantity": 6}, {"line": 3, "partNumber": "LC-410", "quantity": 2}],
+    "parts": [{"partNumber": "SG-320", "description": "Spur gear, 64 teeth", "size": {"length": 320, "width": 320, "height": 60}, "mass": 18, "material": "4140 steel, hardened"},
+              {"partNumber": "FL-250", "description": "Pipe flange", "size": {"length": 250, "width": 250, "height": 40}, "mass": 7.2, "material": "A105 carbon steel"},
+              {"partNumber": "LC-410", "description": "Lid cover", "size": {"length": 410, "width": 300, "height": 30}, "mass": 4.2, "material": "6061-T6 aluminum"}],
+    "shipping": {"maxBoxMass": null}}},
   {"name": "Three crates, each its own size and layout", "order": {
     "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
     "lines": [{"line": 1, "partNumber": "HC-900", "quantity": 2},
@@ -16,13 +23,6 @@
     "parts": [{"partNumber": "PART-002", "description": "Long steel shaft", "size": {"length": 1530, "width": 172, "height": 172}, "mass": 27, "bodyDiameter": 88, "material": "4140 steel"},
               {"partNumber": "PART-003", "description": "Irregular aluminum housing", "size": {"length": 435, "width": 445, "height": 254}, "mass": 11.8, "material": "6061-T6 aluminum"},
               {"partNumber": "PART-001", "description": "Machined steel bracket", "size": {"length": 360, "width": 220, "height": 258}, "mass": 21.5, "material": "4140 steel"}],
-    "shipping": {"maxBoxMass": null}}},
-  {"name": "Three part types in three layers, the heaviest lowest", "order": {
-    "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
-    "lines": [{"line": 1, "partNumber": "SG-320", "quantity": 4}, {"line": 2, "partNumber": "FL-250", "quantity": 6}, {"line": 3, "partNumber": "LC-410", "quantity": 2}],
-    "parts": [{"partNumber": "SG-320", "description": "Spur gear, 64 teeth", "size": {"length": 320, "width": 320, "height": 60}, "mass": 18, "material": "4140 steel, hardened"},
-              {"partNumber": "FL-250", "description": "Pipe flange", "size": {"length": 250, "width": 250, "height": 40}, "mass": 7.2, "material": "A105 carbon steel"},
-              {"partNumber": "LC-410", "description": "Lid cover", "size": {"length": 410, "width": 300, "height": 30}, "mass": 4.2, "material": "6061-T6 aluminum"}],
     "shipping": {"maxBoxMass": null}}},
   {"name": "Many alike parts in one big box", "order": {
     "schema": "order", "schemaVersion": "1.0.0", "units": {"length": "mm", "mass": "kg"},
