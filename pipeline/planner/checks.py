@@ -56,7 +56,8 @@ def evaluate(order, candidate):
     specs = GROUPINGS[candidate["grouping"]](items(order), cap, candidate["box"], candidate["turn"])
     if not specs:
         return None
-    boxes = [dict(lay_out(bt, zones, candidate.get("center", True)), box=number, count=times) for number, (bt, zones, times) in enumerate(specs, 1)]
+    boxes = [dict(lay_out(bt, zones, candidate.get("center", True)), box=number, count=times, limitKg=limit(bt, cap))
+             for number, (bt, zones, times) in enumerate(specs, 1)]
     types, picks = Counter(), Counter()
     for box in boxes:
         types[box["boxType"]] += box["count"]

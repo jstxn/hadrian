@@ -167,6 +167,7 @@ class Checks(unittest.TestCase):
         self.assertTrue(all(box["netKg"] <= 50 for strategy in strategies for box in strategy["boxes"]))
         in_b40 = checks.evaluate(by_hand, {"grouping": "separate", "box": "B40", "turn": None})
         self.assertIn("PART-001: 2 per B40 by weight where 6 fit.", in_b40["checks"][0]["reason"])
+        self.assertEqual({box["limitKg"] for box in in_b40["boxes"]}, {50})  # the order's limit, not the B40's 200 kg
 
     def test_a_gap_too_narrow_for_wedges_is_flagged_and_the_layout_that_closes_it_is_offered(self):
         # 386 long in a 4-cell bay between a wall and a slide leaves 10.9 mm: more than 3, less than the 19.05 a wedge pair needs
