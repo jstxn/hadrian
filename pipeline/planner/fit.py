@@ -1,5 +1,5 @@
 """How many parts a box takes: on its floor (rule 2), in cradles (rule 9) or in layers (rule 11)."""
-from .rules import BOXES, CLEAR, DECK, LANE, PLAY, H, P, by_weight, cells, cradled, footprint, held, is_round, limit
+from .rules import BOXES, CLEAR, DECK, LANE, PLAY, H, P, Zone, by_weight, cells, cradled, footprint, held, is_round, limit
 
 
 def capacity(bt, part, cap, turn=None):
@@ -45,22 +45,22 @@ def layers(h):
 
 def layered(bt, group):
     """Rule 11: [(part, how many, turn)] in one box, layer by layer from the floor, the heaviest parts lowest
-    -> [(part, how many, turn, None, layer)], or None if they don't fit. A layer fills across before the next starts:
+    -> its zones, each on its layer, or None if they don't fit. A layer fills across before the next starts:
     one with a deck on it takes what fits a cell clear of the end walls, the top one what fits the floor."""
     if is_round(group[0][0]):
-        return [(*group[0], None, 0)]  # rule 9: in cradles, one layer
+        return [Zone(*group[0])]  # rule 9: in cradles, one layer
     zones = []
     group = sorted(group, key=lambda line: -line[0]["mass"])
-    for i, (part, n, turn) in enumerate(group):
+    for i, (part, n, turn, *_) in enumerate(group):
         top, decked = per_layer(bt, part, turn)
         while n:
             k = n if i == len(group) - 1 and n <= top else min(n, decked)
             if not k:
                 return None
-            zones.append((part, k, turn, None, len(zones)))
+            zones.append(Zone(part, k, turn, layer=len(zones)))
             n -= k
     floor = sum(part["size"]["height"] + PLAY + DECK for part, *_ in zones[:-1])  # one layer is laid out as ever, and check 10 says if it is held
-    return zones if len(zones) == 1 or held(floor + zones[-1][0]["size"]["height"]) else None
+    return zones if len(zones) == 1 or held(floor + zones[-1].part["size"]["height"]) else None
 
 
 def max_layered(bt, group, part, turn, most):
@@ -76,4 +76,4 @@ def max_layered(bt, group, part, turn, most):
     # held() has a dead zone between BAR and PLAY under the lid, so check every reachable layer ceiling directly (at most ~12)
     max_layers = 1 if not decked else 2 + max(0, int((H - h) // (h + PLAY + DECK)))
     counts = sorted({min(most, (m - 1) * decked + cap_1) for m in range(1, max_layers + 1)}, reverse=True)
-    return next((k for k in counts if layered(bt, group + [(part, k, turn)])), 0)
+    return next((k for k in counts if layered(bt, group + [Zone(part, k, turn)])), 0)

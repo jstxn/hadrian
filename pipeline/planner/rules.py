@@ -1,5 +1,6 @@
 """The box, its grid and the catalog's sizes, and the small rules that count with them. docs/planner-inputs.md says where each value comes from."""
 from math import ceil, floor, inf, sqrt
+from typing import NamedTuple
 
 IN = 25.4
 P = 4 * IN            # pitch: one cell
@@ -18,6 +19,15 @@ V_WIDE, V_DEEP = 5 * IN, 2.5 * IN       # that V, cut down from the cradle's top
 BOXES = {"B16": (4, 4), "B24": (6, 6), "B40": (10, 10), "B64": (16, 8)}  # cells along x and along y
 # shortcut: untested placeholders, kg of parts per box; replace with rated loads once a box has been load tested.
 LIMIT = {"B16": 30, "B24": 50, "B40": 200, "B64": 250}
+
+
+class Zone(NamedTuple):
+    """Where one part type goes in a box: how many, which way turned, and on which layer. A box's zones are its contents."""
+    part: dict
+    n: int                   # how many
+    turn: int                # 0 or 90
+    side: str | None = None  # None: the whole box is its grid; "W" or "E": a strip against that end wall (rule 10)
+    layer: int = 0           # rule 11: 0 on the floor, 1 on the deck over it, and so on
 
 
 def cells(size, board=T):

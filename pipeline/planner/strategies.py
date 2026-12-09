@@ -3,7 +3,7 @@
 from itertools import product
 
 from .fit import capacity, layered, max_layered
-from .rules import BOXES, T, by_weight, cells, footprint, is_round, items, limit, load, shipped, volume
+from .rules import BOXES, T, Zone, by_weight, cells, footprint, is_round, items, limit, load, shipped, volume
 
 
 def smallest(part, n, cap, turn):
@@ -46,7 +46,7 @@ def separate(lines, cap, box, turn):
     specs = []
     for part, quantity in lines:
         full, left = split(part, quantity, cap, box, turn)
-        specs += [boxed(bt, [(part, n, t)], times) for bt, n, t, times in full + left]
+        specs += [boxed(bt, [Zone(part, n, t)], times) for bt, n, t, times in full + left]
     return specs
 
 
@@ -60,7 +60,7 @@ def share(a, na, b, nb, cap, box, turn):
             (ax, ay), (bx, by) = footprint(a, ta), footprint(b, tb)
             wide_a, wide_b = cells(ax, T / 2), cells(bx, T / 2)  # the wall is one side, so half a board
             if wide_a + wide_b <= nx and na * cells(ay) <= ny and nb * cells(by) <= ny:
-                return bt, [(a, na, ta, "W", 0), (b, nb, tb, "E", 0)], 1
+                return bt, [Zone(a, na, ta, "W"), Zone(b, nb, tb, "E")], 1
     return None
 
 
@@ -69,7 +69,7 @@ def zoned(lines, cap, box, turn):
     specs, rests = [], []
     for part, quantity in lines:
         full, left = split(part, quantity, cap, box, turn)
-        specs += [boxed(bt, [(part, n, t)], times) for bt, n, t, times in full]
+        specs += [boxed(bt, [Zone(part, n, t)], times) for bt, n, t, times in full]
         rests += [(part, n, bt, t) for bt, n, t, _ in left]
     while rests:
         part, n, bt, t = rests.pop(0)
@@ -79,7 +79,7 @@ def zoned(lines, cap, box, turn):
             if shared:
                 del rests[i]
                 break
-        specs.append(shared or boxed(bt, [(part, n, t)]))
+        specs.append(shared or boxed(bt, [Zone(part, n, t)]))
     return specs
 
 
@@ -102,11 +102,11 @@ def stacked(lines, cap, box, turn):
                     return None  # it doesn't go in this box type at all
                 if k and not group and k < left:
                     full = (left - 1) // k  # fill identical full boxes at once, leaving the last box in `group` for the next part type
-                    specs.append(boxed(bt, [(part, k, t)], full))
+                    specs.append(boxed(bt, [Zone(part, k, t)], full))
                     left -= full * k
                     continue
                 if k:
-                    group, left = group + [(part, k, t)], left - k
+                    group, left = group + [Zone(part, k, t)], left - k
                 if left:  # the box is full: a new one
                     specs.append(boxed(bt, group))
                     group = []

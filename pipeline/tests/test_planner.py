@@ -119,13 +119,13 @@ class AgainstTheEngine(unittest.TestCase):
         self.assertEqual(sorted(w for w in box["warnings"] if w.startswith("Groove")), sorted(warnings))
 
     def test_bays_gaps_picks_slide_lengths_and_warnings_match_the_engine(self):
-        cases = [  # the engine's case, then the same box here: its type and (part, how many, turn, side)
-            ("E 1 bracket B16", "B16", (BRACKET, 1, 90, None)),
-            ("D 1 bracket B24", "B24", (BRACKET, 1, 0, None)),
-            ("A 4 housings B40", "B40", (HOUSING, 4, 0, None)),
-            ("B 2 shafts B64", "B64", (SHAFT, 2, 0, None)),
-            ("C 8 brackets B64", "B64", (BRACKET, 8, 0, None)),
-            ("C2 8 brackets B64 turned", "B64", (BRACKET, 8, 90, None)),
+        cases = [  # the engine's case, then the same box here: its type and its one zone
+            ("E 1 bracket B16", "B16", rules.Zone(BRACKET, 1, 90)),
+            ("D 1 bracket B24", "B24", rules.Zone(BRACKET, 1, 0)),
+            ("A 4 housings B40", "B40", rules.Zone(HOUSING, 4, 0)),
+            ("B 2 shafts B64", "B64", rules.Zone(SHAFT, 2, 0)),
+            ("C 8 brackets B64", "B64", rules.Zone(BRACKET, 8, 0)),
+            ("C2 8 brackets B64 turned", "B64", rules.Zone(BRACKET, 8, 90)),
         ]
         for name, bt, zone in cases:
             with self.subTest(name):
@@ -133,7 +133,7 @@ class AgainstTheEngine(unittest.TestCase):
                 self.assert_same_layout(layout.lay_out(bt, [zone], center=False), engine["parts"], [engine["pick_list"]], engine["slide_length_mm"], engine["warnings"])
         with self.subTest("M mixed B40"):  # the engine drew the two part types of this box one at a time
             housings, brackets = ENGINE["M mixed B40, housings"], ENGINE["M mixed B40, brackets"]
-            self.assert_same_layout(layout.lay_out("B40", [(HOUSING, 2, 0, "W"), (BRACKET, 3, 0, "E")], center=False), housings["parts"] + brackets["parts"],
+            self.assert_same_layout(layout.lay_out("B40", [rules.Zone(HOUSING, 2, 0, "W"), rules.Zone(BRACKET, 3, 0, "E")], center=False), housings["parts"] + brackets["parts"],
                                     [housings["pick_list"], brackets["pick_list"]], housings["slide_length_mm"], housings["warnings"])
 
 
@@ -157,7 +157,7 @@ class Checks(unittest.TestCase):
     def test_a_part_takes_half_a_board_less_against_an_end_wall_than_in_a_grid(self):
         wide = {**BRACKET, "size": {"length": 395, "width": 220, "height": 258}}  # 395 + 19.05 runs into a fifth cell, 395 + 9.525 doesn't
         self.assertEqual(fit.capacity("B40", wide, None, turn=0), (6, 0, 6))    # two 5-cell columns of three
-        zoned = layout.lay_out("B40", [(wide, 3, 0, "W"), (BRACKET, 3, 0, "E")])
+        zoned = layout.lay_out("B40", [rules.Zone(wide, 3, 0, "W"), rules.Zone(BRACKET, 3, 0, "E")])
         self.assertEqual(sorted(p["groove"] for p in zoned["pieces"] if p["piece"] == "d12"), ["x4", "x6"])
 
     def test_a_handling_limit_means_fewer_parts_per_box(self):
@@ -185,7 +185,7 @@ class Checks(unittest.TestCase):
 
     def test_where_a_wedge_pair_is_too_long_for_its_bay_packing_alone_closes_the_gap(self):
         small = {**BRACKET, "size": {"length": 150, "width": 150, "height": 100}}  # a 2-cell bay is 184 mm a side; the pair would drive to 200
-        box = layout.lay_out("B16", [(small, 1, 0, None)])
+        box = layout.lay_out("B16", [rules.Zone(small, 1, 0)])
         self.assertEqual(box["loose"], [])
         self.assertEqual({piece: n for piece, n in picks(box["pickList"]).items() if piece[0] in "wp"}, {"packing 1.25 in": 2})  # 34.2 mm gaps: 2.4 mm of play left
 
@@ -199,7 +199,7 @@ class Checks(unittest.TestCase):
 
     def test_a_part_is_held_by_a_bar_or_by_the_lid_or_flagged(self):
         def tall(height):
-            return layout.lay_out("B16", [({**BRACKET, "size": {"length": 360, "width": 220, "height": height}}, 1, 90, None)])
+            return layout.lay_out("B16", [rules.Zone({**BRACKET, "size": {"length": 360, "width": 220, "height": height}}, 1, 90)])
         self.assertEqual((picks(tall(258)["pickList"])["b1.5"], tall(258)["unheld"]), (1, []))     # a bar on top, clear of the lid
         self.assertEqual(("b1.5" in picks(tall(303)["pickList"]), tall(303)["unheld"]), (False, []))  # within 3 mm of the lid
         self.assertIn("too close for a bar", tall(290)["unheld"][0])                        # 14.8 mm under it: neither
@@ -223,13 +223,13 @@ class Checks(unittest.TestCase):
         # full-width B24 zoned (3 + 3 == 6 cells): aligned same-height y3 slides merge into one d6
         a = {**BRACKET, "partNumber": "ZN-A", "size": {"length": 250, "width": 250, "height": 180}, "mass": 8}
         b = {**BRACKET, "partNumber": "ZN-B", "size": {"length": 250, "width": 250, "height": 180}, "mass": 8}
-        same = layout.lay_out("B24", [(a, 2, 0, "W"), (b, 2, 0, "E")])
+        same = layout.lay_out("B24", [rules.Zone(a, 2, 0, "W"), rules.Zone(b, 2, 0, "E")])
         self.assertEqual(overlaps(same), [])
         self.assertEqual([(p["piece"], p["groove"]) for p in same["pieces"] if p["kind"] == "slide" and p["groove"] == "y3"], [("d6", "y3")])
 
         # aligned different-height y3 slides butt cleanly at the shared crossing slide's centre line (3 * P)
         low = {**b, "size": {"length": 250, "width": 250, "height": 100}}
-        diff = layout.lay_out("B24", [(a, 2, 0, "W"), (low, 2, 0, "E")])
+        diff = layout.lay_out("B24", [rules.Zone(a, 2, 0, "W"), rules.Zone(low, 2, 0, "E")])
         self.assertEqual(overlaps(diff), [])
         y3 = [p for p in diff["pieces"] if p["kind"] == "slide" and p["groove"] == "y3"]
         self.assertEqual(len(y3), 2)

@@ -47,8 +47,8 @@ def lay_round(crate, part, n, center=True):
 
 
 @dataclass
-class Zone:
-    """Where one part type goes in a box, counted in cells. Its parts stand in columns west to east and rows north to south."""
+class Grid:
+    """A zone counted in cells, as it is laid out on the grid. Its parts stand in columns west to east and rows north to south."""
     part: dict
     n: int             # how many
     turn: int          # 0 or 90
@@ -63,7 +63,7 @@ class Zone:
     r0: int            # and its first row
 
 
-def zone(crate, part, n, turn, side, center=True):
+def grid(crate, part, n, turn, side, center=True):
     """Rules 4 and 5, or rule 10 for a strip at an end wall: the cells, columns and rows of one part type.
     Centred, the cells left over are shared out to both sides, so the parts stand clear of the walls where there is room."""
     sx, sy = footprint(part, turn)
@@ -77,7 +77,7 @@ def zone(crate, part, n, turn, side, center=True):
         gy = ceil(n / gx)
         c0 = (crate.nx - gx * cx) // 2 if center else 0
     r0 = (crate.ny - gy * cy) // 2 if center else 0
-    return Zone(part, n, turn, side, sx, sy, cx, cy, gx, gy, c0, r0)
+    return Grid(part, n, turn, side, sx, sy, cx, cy, gx, gy, c0, r0)
 
 
 def between(c0, step, count, n):
@@ -94,20 +94,20 @@ def lay_grid(crate, zones, center=True, z0=0, decked=False, layer=""):
     """One layer of parts on the grid, its floor z0: slides across the box up to the lid, or to the deck if one goes on this layer
     (decked); low slides along it, no taller than the parts; a bar over each column unless a deck holds them; wedges in every gap."""
     nx, ny, L = crate.nx, crate.ny, crate.L
-    zones = [zone(crate, *each, center) for each in zones]
-    across = max(z.part["size"]["height"] for z in zones) + PLAY if decked else H - z0
+    grids = [grid(crate, zone.part, zone.n, zone.turn, zone.side, center) for zone in zones]
+    across = max(g.part["size"]["height"] for g in grids) + PLAY if decked else H - z0
     xs = set()  # the x grooves that hold a slide across the box
-    for z in zones:
-        if z.side:
-            xs.add(z.cx if z.side == "W" else z.c0)
+    for g in grids:
+        if g.side:
+            xs.add(g.cx if g.side == "W" else g.c0)
         else:
-            xs.update(between(z.c0, z.cx, z.gx, nx))
+            xs.update(between(g.c0, g.cx, g.gx, nx))
     for k in sorted(xs):
         tall = "full-height slide" if across == H else f"slide cut to {across:.0f} mm, up to the {'deck' if decked else 'lid'},"
         crate.across("slide", "d12", f"d12: {tall} across the box in groove x{k}{layer}", k, z0, across)
-    y_plans = [(z, min(D6, z.part["size"]["height"] + PLAY if decked else z.part["size"]["height"]), between(z.r0, z.cy, z.gy, ny)) for z in zones]
+    y_plans = [(g, min(D6, g.part["size"]["height"] + PLAY if decked else g.part["size"]["height"]), between(g.r0, g.cy, g.gy, ny)) for g in grids]
     # when West and East strips meet at one shared crossing slide (z_w.cx == z_e.c0), aligned y-slides must not overlap across it
-    by_side = {z.side: (z, along, set(ys)) for z, along, ys in y_plans if z.side}
+    by_side = {g.side: (g, along, set(ys)) for g, along, ys in y_plans if g.side}
     meet = "W" in by_side and "E" in by_side and by_side["W"][0].cx == by_side["E"][0].c0
     shared_ys = by_side["W"][2] & by_side["E"][2] if meet else set()
     merged_ys = shared_ys if meet and abs(by_side["W"][1] - by_side["E"][1]) < 1e-6 else set()
@@ -118,41 +118,41 @@ def lay_grid(crate, zones, center=True, z0=0, decked=False, layer=""):
         short = (across if decked else H - z0) - along
         if along == D6 and short > PLAY:
             crate.warnings.append(f"Groove y{k}: the stack stops {short:.0f} mm short of the {'deck' if decked else 'lid'}, so nothing holds it down.")
-    for z, along, ys in y_plans:
-        name, h = z.part["partNumber"], z.part["size"]["height"]
-        piece = "d6" if not z.side else f"d6-{z.cx}"
+    for g, along, ys in y_plans:
+        name, h = g.part["partNumber"], g.part["size"]["height"]
+        piece = "d6" if not g.side else f"d6-{g.cx}"
         own_ys = [k for k in ys if k not in merged_ys]
         for k in own_ys:
-            if not z.side:
+            if not g.side:
                 lo, hi = -REACH, L + REACH
-            elif z.side == "W":
+            elif g.side == "W":
                 # stop at the shared crossing slide's centre line when an East slide of another height meets it on the same groove
-                lo, hi = -REACH, z.cx * P + (0 if k in shared_ys else T / 2)
+                lo, hi = -REACH, g.cx * P + (0 if k in shared_ys else T / 2)
             else:
-                lo, hi = z.c0 * P - (0 if k in shared_ys else T / 2), L + REACH
+                lo, hi = g.c0 * P - (0 if k in shared_ys else T / 2), L + REACH
             low = "low slide" if along == D6 else f"slide cut to {along:.0f} mm"
             crate.add("slide", piece, f"{piece}: {low} along the box in groove y{k}{layer}", (lo, k * P - T / 2, z0), (hi - lo, T, along), groove=f"y{k}")
             short = (h + PLAY if decked else H - z0) - along  # to what stands over it: its deck or the lid
             if along == D6 and short > PLAY:  # a slide cut to its parts is held with them
                 crate.warnings.append(f"Groove y{k}: the stack stops {short:.0f} mm short of the {'deck' if decked else 'lid'}, so nothing holds it down.")
-        if own_ys and z.side and z.cx != SHORT:
-            crate.warnings.append(f"{piece} (a {z.cx}-cell short slide) is a proposed piece, not in the catalog.")
-        for i in range(z.gx):
-            c = z.c0 + i * z.cx
-            west, east = bay(c, z.cx, xs)
-            to_east = z.side == "E" or 0 < i == z.gx - 1 and c + z.cx == nx  # pushed against the east wall, fillers on its west
-            x = east - z.sx if to_east else west
+        if own_ys and g.side and g.cx != SHORT:
+            crate.warnings.append(f"{piece} (a {g.cx}-cell short slide) is a proposed piece, not in the catalog.")
+        for i in range(g.gx):
+            c = g.c0 + i * g.cx
+            west, east = bay(c, g.cx, xs)
+            to_east = g.side == "E" or 0 < i == g.gx - 1 and c + g.cx == nx  # pushed against the east wall, fillers on its west
+            x = east - g.sx if to_east else west
             if not decked:
-                hold_down(crate, name, x, z.sx, z0 + h, xs)
-            for j in range(min(z.gy, z.n - i * z.gy)):
-                r = z.r0 + j * z.cy
-                north, south = bay(r, z.cy, ys)
-                to_south = 0 < j == z.gy - 1 and r + z.cy == ny
-                y = south - z.sy if to_south else north
-                gaps = [east - west - z.sx, south - north - z.sy]
-                crate.place(z.part, (x, y, z0), (z.sx, z.sy, h), turn=z.turn, bay=rounded((east - west, south - north)), gaps=rounded(gaps))
-                crate.close(name, "x", x if to_east else x + z.sx, -1 if to_east else 1, (north + south) / 2, gaps[0], south - north, "w4", z0, h)
-                crate.close(name, "y", y if to_south else y + z.sy, -1 if to_south else 1, (west + east) / 2, gaps[1], east - west, "w4", z0, h)
+                hold_down(crate, name, x, g.sx, z0 + h, xs)
+            for j in range(min(g.gy, g.n - i * g.gy)):
+                r = g.r0 + j * g.cy
+                north, south = bay(r, g.cy, ys)
+                to_south = 0 < j == g.gy - 1 and r + g.cy == ny
+                y = south - g.sy if to_south else north
+                gaps = [east - west - g.sx, south - north - g.sy]
+                crate.place(g.part, (x, y, z0), (g.sx, g.sy, h), turn=g.turn, bay=rounded((east - west, south - north)), gaps=rounded(gaps))
+                crate.close(name, "x", x if to_east else x + g.sx, -1 if to_east else 1, (north + south) / 2, gaps[0], south - north, "w4", z0, h)
+                crate.close(name, "y", y if to_south else y + g.sy, -1 if to_south else 1, (west + east) / 2, gaps[1], east - west, "w4", z0, h)
 
 
 def hold_down(crate, name, x, sx, top, xs):
@@ -172,17 +172,16 @@ def hold_down(crate, name, x, sx, top, xs):
 
 def lay_out(bt, zones, center=True):
     """One box drawn out: every piece with its place, the pick list, and what checks 9 and 10 find in it.
-    zones: [(part, how many, turn, side, layer)]. side None = the whole box as a grid; "W" or "E" = a strip against that wall.
+    zones: its contents, a rules.Zone each: (part, how many, turn, side, layer). side None = the whole box as a grid; "W" or "E" = a strip against that wall.
     center: the parts in the middle of the box where there is room; else from its north-west corner, as the engine draws them.
     layer (rule 11): 0 on the floor, 1 on the deck over it, and so on; left out, 0. A layer with a deck on it is always centred,
     so the deck has a slide to rest on at each side of every column."""
-    zones = [(*zone, 0)[:5] for zone in zones]
-    crate, top = Crate(bt), max(zone[4] for zone in zones)
-    if is_round(zones[0][0]):
-        lay_round(crate, *zones[0][:2], center)
+    crate, top = Crate(bt), max(zone.layer for zone in zones)
+    if is_round(zones[0].part):
+        lay_round(crate, zones[0].part, zones[0].n, center)
     z = 0
-    for n in () if is_round(zones[0][0]) else range(top + 1):
-        these = [zone[:4] for zone in zones if zone[4] == n]
+    for n in () if is_round(zones[0].part) else range(top + 1):
+        these = [zone for zone in zones if zone.layer == n]
         lay_grid(crate, these, center or n < top, z, n < top, f", layer {n + 1}" if top else "")
         if n < top:
             z += max(part["size"]["height"] for part, *_ in these) + PLAY
