@@ -74,6 +74,9 @@ cd crate-designer && npm run build && node --test src/crate/steps.test.ts
   A cleat on the wall would win that cell back (eight flanges would fit two B16s instead of two B24s); it isn't built.
 - Parts ship the way up they are given: one taller than a box's 304.8 mm inside needs a custom crate, even where it would
   fit lying down.
+- Every part takes at least one whole 4 in cell, so tiny parts in bulk get far more crates than their weight needs:
+  20,000 washers 20 mm across and 40 small plates, 28 kg in all, fill nineteen B64s and a B40. Small parts would be
+  bagged, which isn't modelled.
 - The factory packet's pick list has a column for each crate layout. An order with ten or so different layouts makes it
   cramped, though it still fits the page.
 - Nothing is stored. Jobs live in the service's memory, the latest 50 of them, and are gone when it restarts; it starts
