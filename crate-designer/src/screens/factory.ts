@@ -43,8 +43,8 @@ function cover(job: Job, strategy: Strategy, checks: Check[], all: Box[], flags:
   const weights = all.map(weight), skipped = checks.filter((c) => c.result === 'skipped').map((c) => c.name.toLowerCase());
   const failed = checks.some((c) => c.result === 'fail');
   const count = (n: number) => (n ? String(n) : '–');
-  const row = (what: string, piece: string, size: string, each: number[], pull: number, unlisted = false) =>
-    h('tr', { class: unlisted ? 'new' : false }, h('td', {}, h('i')), h('td', {}, h('b', {}, what), unlisted && ' ▲'), h('td', {}, piece), h('td', {}, size), ...each.map((n) => h('td', {}, count(n))), h('td', {}, h('b', {}, String(pull))));
+  const row = (part: string, what: string, piece: string, size: string, each: number[], pull: number, unlisted = false) =>
+    h('tr', { class: unlisted ? 'new' : false }, h('td', {}, h('i')), h('td', {}, h('b', {}, part)), h('td', {}, what, unlisted && ' ▲'), h('td', {}, piece), h('td', {}, size), ...each.map((n) => h('td', {}, count(n))), h('td', {}, h('b', {}, String(pull))));
   const types = [...new Set(boxes.map((b) => b.boxType))];
   return h('article', { class: 'sheet cover' },
     runner('Hadrian · packing floor', `Cover · sheet 1 of ${all.length + 1}`),
@@ -67,14 +67,14 @@ function cover(job: Job, strategy: Strategy, checks: Check[], all: Box[], flags:
         `${num(weights.reduce((s, w) => s + w.parts, 0))} + ${num(weights.reduce((s, w) => s + w.packing, 0))}`, num(weights.reduce((s, w) => s + w.gross, 0))))),
     h('h3', {}, 'Pick list · whole order', h('small', {}, 'sizes in mm, one piece, longest side first · wedges one by one, two to a pair')),
     h('table', { class: 'picks' },
-      h('thead', {}, tr('th', null, 'Code', 'Piece', 'Size, mm', ...boxes.map((b, i) => `${numbered(boxes, i)}${b.count > 1 ? ', each' : ''}`), 'Pull')),
+      h('thead', {}, tr('th', null, 'Part no.', 'Code', 'Piece', 'Size, mm', ...boxes.map((b, i) => `${numbered(boxes, i)}${b.count > 1 ? ', each' : ''}`), 'Pull')),
       h('tbody', {},
         ...types.map((type) => {
           const first = boxes.find((b) => b.boxType === type)!;
-          return row(type, `stock box with lid · ${first.cells.join(' × ')} cells`, `${dims(first.outside)} out`,
+          return row(type, type, `stock box with lid · ${first.cells.join(' × ')} cells`, `${dims(first.outside)} out`,
             boxes.map((b) => Number(b.boxType === type)), boxes.filter((b) => b.boxType === type).reduce((n, b) => n + b.count, 0));
         }),
-        ...strategy.pickList.map((pick) => row(code(pick), `${KINDS[pick.kind]}${pick.thicknessIn != null ? `, ${eighths(pick.thicknessIn)} in thick` : ''}${pick.partNumber === null ? ' · not in the catalog' : ''}`,
+        ...strategy.pickList.map((pick) => row(pick.partNumber ?? '–', code(pick), `${KINDS[pick.kind]}${pick.thicknessIn != null ? `, ${eighths(pick.thicknessIn)} in thick` : ''}${pick.partNumber === null ? ' · not in the catalog' : ''}`,
           dims(pick.sizeMm), boxes.map((b) => b.pickList.find((p) => same(p, pick))?.count ?? 0), pick.count, pick.partNumber === null)))),
     h('div', { class: 'closing' }, // flags and sign-off go over together if the sheet runs over
       h('h3', {}, 'Flags · read before packing'),

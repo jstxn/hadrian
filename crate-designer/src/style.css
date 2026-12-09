@@ -408,10 +408,10 @@ main:focus-visible { outline: none; } /* focused on a change of screen, which is
 #factory .tally small { display: block; font: 9px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--sky); }
 #factory .tally b { display: block; font: 600 26px/1 var(--title); }
 #factory .tally .on { background: var(--yellow); font-weight: 600; }
-#factory .ship :is(td, th):nth-child(n + 5), #factory .picks :is(td, th):nth-child(n + 5) { text-align: right; }
+#factory .ship :is(td, th):nth-child(n + 5), #factory .picks :is(td, th):nth-child(n + 6) { text-align: right; }
 #factory .ship tfoot td { border-top: 1.5px solid var(--ink); }
-#factory .picks td:nth-child(3) { font-family: var(--text); }
-#factory .picks tr.new td { background: var(--pale); }
+#factory .picks td:nth-child(4) { font-family: var(--text); }
+#factory :is(.picks tr.new td, .pull li.new) { background: var(--pale); }
 #factory .cover .flags { display: grid; grid-template-columns: 0.8in 1fr; margin: 0; border-top: 1px solid var(--ink); }
 #factory .cover .flags :is(dt, dd) { margin: 0; padding: 5px 0; border-bottom: 1px solid var(--rule); break-inside: avoid; }
 #factory .cover .flags dt { font: 600 10px/1.6 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }

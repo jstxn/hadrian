@@ -34,7 +34,8 @@ export function crateSheet(order: string, crate: Box, i: number, of: number, che
   const { parts, packing, gross } = weight(crate), plan = steps(crate), decks = plan.filter((s) => s.does === 'deck').length;
   const wedge = crate.pickList.find((pick) => pick.kind === 'wedges')?.piece; // the legend's example, in this crate's own wedges
   const fact = (name: string, value: string, more: string) => h('p', {}, h('small', {}, name), h('b', {}, value), h('span', {}, more));
-  const stock = (what: string, size: string, count: number) => h('li', {}, h('i'), h('b', {}, what), h('span', {}, size), h('b', {}, String(count)));
+  const stock = (what: string, size: string, count: number, unlisted = false) =>
+    h('li', { class: unlisted ? 'new' : false }, h('i'), h('b', {}, what, unlisted && ' ▲'), h('span', {}, size), h('b', {}, String(count)));
   return h('article', { class: 'sheet crate' },
     runner(`Hadrian · packing floor · ${order}`, `Crate ${i} · step by step · sheet ${i + 1} of ${of + 1}`),
     h('header', { class: 'mast' },
@@ -45,7 +46,7 @@ export function crateSheet(order: string, crate: Box, i: number, of: number, che
       fact('Layers', String(decks + 1), decks ? `on ${decks} deck${decks > 1 ? 's' : ''}` : 'on the floor')),
     h('section', { class: 'pull' },
       h('h3', {}, nth(0), 'Pull from stock', h('small', {}, 'mm, one piece, longest side first · wedges one by one, two to a pair')),
-      h('ul', {}, stock(crate.boxType, 'box with lid', 1), ...crate.pickList.map((pick) => stock(code(pick), dims(pick.sizeMm), pick.count))),
+      h('ul', {}, stock(crate.boxType, 'box with lid', 1), ...crate.pickList.map((pick) => stock(pick.partNumber ?? code(pick), dims(pick.sizeMm), pick.count, pick.partNumber === null))),
       wedge && h('small', {}, `“${wedge} + ½ in” in a step is a pair of ${wedge} wedges with ½ in of packing behind it.`)),
     h('ol', { class: 'stepped' }, ...plan.map((step, n) => h('li', {}, h('h4', {}, nth(n + 1), step.title), drawStep(crate, step), h('p', {}, step.says)))),
     h('div', { class: 'closing' }, // the last step, the label and the sign-off go over together if the sheet runs over
