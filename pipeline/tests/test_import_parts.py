@@ -12,7 +12,11 @@ import read_package
 from tests import FIXTURES
 
 SAMPLES = Path(__file__).parents[2] / "docs" / "brief" / "Sample Parts"
-load = lambda *paths: [(path.name, path.read_bytes()) for path in paths]
+
+
+def load(*paths):
+    """Files from disk as the customer would give them: (name, bytes)."""
+    return [(path.name, path.read_bytes()) for path in paths]
 
 
 def glb(doc):
