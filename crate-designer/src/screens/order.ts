@@ -11,6 +11,7 @@ import { drawCustomer } from './customer';
 import { drawDetails } from './details';
 import { drawFactory } from './factory';
 import { fill } from './form';
+import { showJson } from './plan-json';
 import { most, scorecard, why } from './scores';
 import { tooltip } from './tooltip';
 
@@ -38,6 +39,7 @@ function setExplode(apart: boolean, instant = false) {
   view.explode(apart, instant);
 }
 $('explode').addEventListener('click', () => setExplode(!pressed('explode')));
+$('tojson').addEventListener('click', () => open?.job.result && showJson(open.job.id, open.job.result));
 $('bare').addEventListener('click', () => {
   press('bare', !pressed('bare'));
   wasBare = pressed('bare'); // a choice made by hand is the one "Put layers back" goes back to
