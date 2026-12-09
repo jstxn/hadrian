@@ -6,6 +6,12 @@ wedges slide into those grooves to hold the parts.
 
 ![The sample order: both crates side by side in 3D, the picked one ringed, beside its sizes and the packing pieces that go in it](docs/screenshots/3-your-crates.png)
 
+A demo of the 3D crate view (1 min 41 s): turning and zooming, pointing at a piece to see what it is, hiding the box,
+the pressure points, and the layers lifted apart, looked at one by one and dragged. It plays here; click it for the
+full-size video, `docs/demo/crate-3d-demo.mp4`.
+
+[![A demo of the 3D crate view: an order of three part types in three layers is turned, zoomed and pointed at, its box hidden, its pressure points shown, and its layers lifted apart, faded one by one and dragged](docs/demo/crate-3d-demo.webp)](docs/demo/crate-3d-demo.mp4)
+
 ## Run it
 
 Two terminals, from the repo root. Needs Python 3.11+ with uv, and Node.
@@ -40,6 +46,7 @@ cd crate-designer && npm run build && node --test src/crate/steps.test.ts
 | `docs/process-pipeline/` | How it works, in four sheets: the whole flow, reading the input, planning the crates, laying out a crate. Start here. |
 | `docs/schema/` | The order the service takes and the plan it gives back, as JSON Schema. `pipeline/schema.py` writes them, and a test fails when they fall behind it. The page's types are generated from them on every build. |
 | `docs/screenshots/` | The app with the sample order, from bringing the parts in to the customer's crate plan and the factory's packing packet, plus the carton answer for a small order and the Orders page. |
+| `docs/demo/` | A demo video of the 3D crate view (`crate-3d-demo.mp4`), and the animated copy the README plays. |
 | `docs/planner-inputs.md` | Every value the packing rules run on: what the order gives and what is fixed, with where each fixed value comes from. |
 | `docs/HANDOFF.md` | Research from before the build (the brief, the sample parts, crate basics, open questions) and the crate model's status. |
 | `docs/brief/` | The assignment as given: the brief and the sample parts. |
