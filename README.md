@@ -47,6 +47,7 @@ cd crate-designer && npm run build && node --test src/crate/steps.test.ts
 | `docs/schema/` | The order the service takes and the plan it gives back, as JSON Schema. `pipeline/schema.py` writes them, and a test fails when they fall behind it. The page's types are generated from them on every build. |
 | `docs/screenshots/` | The app with the sample order, from bringing the parts in to the customer's crate plan and the factory's packing packet, plus the carton answer for a small order and the Orders page. |
 | `docs/demo/` | A demo video of the 3D crate view (`crate-3d-demo.mp4`), and the animated copy the README plays. |
+| `docs/catalog.json` | Every stock item a crate is built from (boxes, slides, cradles, hold-downs, bars, decks, wedges and packing strips), each with its part number. `pipeline/planner/catalog.py` declares them and `uv run python schema.py` writes this file; each line of a plan's pick list names the part number it is pulled as. |
 | `docs/planner-inputs.md` | Every value the packing rules run on: what the order gives and what is fixed, with where each fixed value comes from. |
 | `docs/HANDOFF.md` | Research from before the build (the brief, the sample parts, crate basics, open questions) and the crate model's status. |
 | `docs/brief/` | The assignment as given: the brief and the sample parts. |

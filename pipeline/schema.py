@@ -1,6 +1,7 @@
 """The documents the service takes in and hands back, declared in one place: the order, the plan, and the rows read from files.
 
-    uv run python schema.py    # writes docs/schema/order.schema.json and plan.schema.json from these models
+    uv run python schema.py    # writes docs/schema/order.schema.json and plan.schema.json from these models,
+                               # and docs/catalog.json, the stock whose part numbers a plan's pick list names
 
 Every model refuses a field it doesn't know. A field the planner would ignore (a surface that mustn't touch wood, say)
 is sent back as an error, not quietly dropped. The service checks what it hands back against these models too, so a
@@ -14,7 +15,10 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from pydantic.json_schema import GenerateJsonSchema
 
+from planner.catalog import STOCK
+
 OUT = Path(__file__).resolve().parent.parent / "docs" / "schema"
+CATALOG = OUT.parent / "catalog.json"
 
 
 class Strict(BaseModel):
@@ -152,6 +156,7 @@ class Piece(Strict):
 class Pick(Strict):
     piece: str
     kind: Literal["slide", "deck", "cradle", "holddown", "bar", "wedges", "packing"]
+    partNumber: str | None     # the stock item it is pulled as and cut from (docs/catalog.json); None: not in the catalog, as a warning says
     thicknessIn: float | None  # packing only
     sizeMm: Vec                # one piece as cut, longest side first; a wedge's thick end
     count: int                 # single pieces: a pair of wedges counts two
@@ -309,3 +314,5 @@ if __name__ == "__main__":
     for name, doc in documents().items():
         (OUT / name).write_text(json.dumps(doc, indent=2) + "\n")
         print(OUT / name)
+    CATALOG.write_text(json.dumps(STOCK, indent=2, ensure_ascii=False) + "\n")
+    print(CATALOG)

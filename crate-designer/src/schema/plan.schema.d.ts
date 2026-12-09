@@ -104,6 +104,7 @@ export interface Cuts {
 export interface Pick {
   piece: string;
   kind: "slide" | "deck" | "cradle" | "holddown" | "bar" | "wedges" | "packing";
+  partNumber: string | null;
   thicknessIn: number | null;
   /**
    * @minItems 3

@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from math import ceil, floor, sqrt
 
+from .catalog import SHORT
 from .crate import Crate, pick_list, rounded
 from .rules import BAR, D6, DECK, LANE, LIMIT, PLAY, REACH, V_DEEP, V_WIDE, H, P, T, cells, cradled, footprint, held, is_round, load, outside
 
@@ -117,7 +118,7 @@ def lay_grid(crate, zones, center=True, z0=0, decked=False, layer=""):
             short = (h + PLAY if decked else H - z0) - along  # to what stands over it: its deck or the lid
             if along == D6 and short > PLAY:  # a slide cut to its parts is held with them
                 crate.warnings.append(f"Groove y{k}: the stack stops {short:.0f} mm short of the {'deck' if decked else 'lid'}, so nothing holds it down.")
-        if ys and z.side and z.cx != 4:
+        if ys and z.side and z.cx != SHORT:
             crate.warnings.append(f"{piece} (a {z.cx}-cell short slide) is a proposed piece, not in the catalog.")
         for i in range(z.gx):
             c = z.c0 + i * z.cx

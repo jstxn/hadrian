@@ -250,6 +250,16 @@
           ],
           "type": "string"
         },
+        "partNumber": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "thicknessIn": {
           "anyOf": [
             {
@@ -275,6 +285,7 @@
       "required": [
         "piece",
         "kind",
+        "partNumber",
         "thicknessIn",
         "sizeMm",
         "count"

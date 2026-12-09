@@ -6,7 +6,6 @@ import { and, boxName, code, crates, dims, eighths, kg, KINDS, many, num, when }
 import type { Box, Check, Pick, Strategy } from '../schema/plan.schema';
 import { flagged, held, oneByOne, type Job } from '../service';
 import { counts, crateSheet, runner, sign } from './crate-sheet';
-import { uncatalogued } from './wording';
 
 /** A box type's crates by number along the plan: Crate 2, or Crates 3–5 for three alike. */
 const numbered = (boxes: Box[], i: number) => {
@@ -40,7 +39,7 @@ function flagsOf(strategy: Strategy, checks: Check[]): Flag[] {
 
 /** The whole order on one sheet: what it is, how the checks came out, what ships, the pick list, and what to read first. */
 function cover(job: Job, strategy: Strategy, checks: Check[], all: Box[], flags: Flag[]) {
-  const boxes = strategy.boxes, order = job.order!, odd = uncatalogued(strategy.warnings);
+  const boxes = strategy.boxes, order = job.order!;
   const weights = all.map(weight), skipped = checks.filter((c) => c.result === 'skipped').map((c) => c.name.toLowerCase());
   const failed = checks.some((c) => c.result === 'fail');
   const count = (n: number) => (n ? String(n) : '–');
@@ -75,8 +74,8 @@ function cover(job: Job, strategy: Strategy, checks: Check[], all: Box[], flags:
           return row(type, `stock box with lid · ${first.cells.join(' × ')} cells`, `${dims(first.outside)} out`,
             boxes.map((b) => Number(b.boxType === type)), boxes.filter((b) => b.boxType === type).reduce((n, b) => n + b.count, 0));
         }),
-        ...strategy.pickList.map((pick) => row(code(pick), `${KINDS[pick.kind]}${pick.thicknessIn != null ? `, ${eighths(pick.thicknessIn)} in thick` : ''}${odd.has(pick.piece) ? ' · not in the catalog' : ''}`,
-          dims(pick.sizeMm), boxes.map((b) => b.pickList.find((p) => same(p, pick))?.count ?? 0), pick.count, odd.has(pick.piece))))),
+        ...strategy.pickList.map((pick) => row(code(pick), `${KINDS[pick.kind]}${pick.thicknessIn != null ? `, ${eighths(pick.thicknessIn)} in thick` : ''}${pick.partNumber === null ? ' · not in the catalog' : ''}`,
+          dims(pick.sizeMm), boxes.map((b) => b.pickList.find((p) => same(p, pick))?.count ?? 0), pick.count, pick.partNumber === null)))),
     h('div', { class: 'closing' }, // flags and sign-off go over together if the sheet runs over
       h('h3', {}, 'Flags · read before packing'),
       h('dl', { class: 'flags' }, ...flags.flatMap((flag) => [h('dt', {}, flag.whose), h('dd', {}, flag.what)]),

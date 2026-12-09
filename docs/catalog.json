@@ -1,0 +1,821 @@
+[
+  {
+    "partNumber": "B16",
+    "kind": "box",
+    "code": "B16",
+    "boxType": "B16",
+    "thicknessIn": null,
+    "sizeMm": [
+      457.2,
+      457.2,
+      431.9
+    ],
+    "about": "Stock box with lid, 4 × 4 cells of 4 in: 406.4 × 406.4 × 304.8 mm inside."
+  },
+  {
+    "partNumber": "B24",
+    "kind": "box",
+    "code": "B24",
+    "boxType": "B24",
+    "thicknessIn": null,
+    "sizeMm": [
+      660.4,
+      660.4,
+      431.9
+    ],
+    "about": "Stock box with lid, 6 × 6 cells of 4 in: 609.6 × 609.6 × 304.8 mm inside."
+  },
+  {
+    "partNumber": "B40",
+    "kind": "box",
+    "code": "B40",
+    "boxType": "B40",
+    "thicknessIn": null,
+    "sizeMm": [
+      1066.8,
+      1066.8,
+      431.9
+    ],
+    "about": "Stock box with lid, 10 × 10 cells of 4 in: 1016 × 1016 × 304.8 mm inside."
+  },
+  {
+    "partNumber": "B64",
+    "kind": "box",
+    "code": "B64",
+    "boxType": "B64",
+    "thicknessIn": null,
+    "sizeMm": [
+      1676.4,
+      863.6,
+      431.9
+    ],
+    "about": "Stock box with lid, 16 × 8 cells of 4 in: 1625.6 × 812.8 × 304.8 mm inside."
+  },
+  {
+    "partNumber": "D12-B16",
+    "kind": "slide",
+    "code": "d12",
+    "boxType": "B16",
+    "thicknessIn": null,
+    "sizeMm": [
+      430.8,
+      304.8,
+      19.0
+    ],
+    "about": "Slide across the box, 12 in high: cut lower to the height of its layer."
+  },
+  {
+    "partNumber": "D6-B16",
+    "kind": "slide",
+    "code": "d6",
+    "boxType": "B16",
+    "thicknessIn": null,
+    "sizeMm": [
+      430.8,
+      152.4,
+      19.0
+    ],
+    "about": "Slide along the box, 6 in high so a bar can cross it: cut lower beside lower parts."
+  },
+  {
+    "partNumber": "V6F-B16",
+    "kind": "cradle",
+    "code": "v6f",
+    "boxType": "B16",
+    "thicknessIn": null,
+    "sizeMm": [
+      430.8,
+      152.4,
+      19.0
+    ],
+    "about": "V cradle across the box, 6 in high: a V 5 in wide and 2½ in deep every 4 cells, grooved on top."
+  },
+  {
+    "partNumber": "HV6-88-B16",
+    "kind": "holddown",
+    "code": "hv6-88",
+    "boxType": "B16",
+    "thicknessIn": null,
+    "sizeMm": [
+      430.8,
+      152.4,
+      19.0
+    ],
+    "about": "Hold-down across the box, 6 in high, its V cut for an 88 mm body: it stacks on a v6f."
+  },
+  {
+    "partNumber": "B1.5-B16",
+    "kind": "bar",
+    "code": "b1.5",
+    "boxType": "B16",
+    "thicknessIn": null,
+    "sizeMm": [
+      430.8,
+      38.1,
+      19.0
+    ],
+    "about": "Hold-down bar across the box, 1½ in high: screwed through each wall into its ends."
+  },
+  {
+    "partNumber": "DECK-B16",
+    "kind": "deck",
+    "code": "deck",
+    "boxType": "B16",
+    "thicknessIn": null,
+    "sizeMm": [
+      406.4,
+      406.4,
+      25.4
+    ],
+    "about": "Deck between two layers: a ¾ in sheet with a ¼ in grooved top."
+  },
+  {
+    "partNumber": "D12-B24",
+    "kind": "slide",
+    "code": "d12",
+    "boxType": "B24",
+    "thicknessIn": null,
+    "sizeMm": [
+      634.0,
+      304.8,
+      19.0
+    ],
+    "about": "Slide across the box, 12 in high: cut lower to the height of its layer."
+  },
+  {
+    "partNumber": "D6-B24",
+    "kind": "slide",
+    "code": "d6",
+    "boxType": "B24",
+    "thicknessIn": null,
+    "sizeMm": [
+      634.0,
+      152.4,
+      19.0
+    ],
+    "about": "Slide along the box, 6 in high so a bar can cross it: cut lower beside lower parts."
+  },
+  {
+    "partNumber": "V6F-B24",
+    "kind": "cradle",
+    "code": "v6f",
+    "boxType": "B24",
+    "thicknessIn": null,
+    "sizeMm": [
+      634.0,
+      152.4,
+      19.0
+    ],
+    "about": "V cradle across the box, 6 in high: a V 5 in wide and 2½ in deep every 4 cells, grooved on top."
+  },
+  {
+    "partNumber": "HV6-88-B24",
+    "kind": "holddown",
+    "code": "hv6-88",
+    "boxType": "B24",
+    "thicknessIn": null,
+    "sizeMm": [
+      634.0,
+      152.4,
+      19.0
+    ],
+    "about": "Hold-down across the box, 6 in high, its V cut for an 88 mm body: it stacks on a v6f."
+  },
+  {
+    "partNumber": "B1.5-B24",
+    "kind": "bar",
+    "code": "b1.5",
+    "boxType": "B24",
+    "thicknessIn": null,
+    "sizeMm": [
+      634.0,
+      38.1,
+      19.0
+    ],
+    "about": "Hold-down bar across the box, 1½ in high: screwed through each wall into its ends."
+  },
+  {
+    "partNumber": "DECK-B24",
+    "kind": "deck",
+    "code": "deck",
+    "boxType": "B24",
+    "thicknessIn": null,
+    "sizeMm": [
+      609.6,
+      609.6,
+      25.4
+    ],
+    "about": "Deck between two layers: a ¾ in sheet with a ¼ in grooved top."
+  },
+  {
+    "partNumber": "D12-B40",
+    "kind": "slide",
+    "code": "d12",
+    "boxType": "B40",
+    "thicknessIn": null,
+    "sizeMm": [
+      1040.4,
+      304.8,
+      19.0
+    ],
+    "about": "Slide across the box, 12 in high: cut lower to the height of its layer."
+  },
+  {
+    "partNumber": "D6-B40",
+    "kind": "slide",
+    "code": "d6",
+    "boxType": "B40",
+    "thicknessIn": null,
+    "sizeMm": [
+      1040.4,
+      152.4,
+      19.0
+    ],
+    "about": "Slide along the box, 6 in high so a bar can cross it: cut lower beside lower parts."
+  },
+  {
+    "partNumber": "V6F-B40",
+    "kind": "cradle",
+    "code": "v6f",
+    "boxType": "B40",
+    "thicknessIn": null,
+    "sizeMm": [
+      1040.4,
+      152.4,
+      19.0
+    ],
+    "about": "V cradle across the box, 6 in high: a V 5 in wide and 2½ in deep every 4 cells, grooved on top."
+  },
+  {
+    "partNumber": "HV6-88-B40",
+    "kind": "holddown",
+    "code": "hv6-88",
+    "boxType": "B40",
+    "thicknessIn": null,
+    "sizeMm": [
+      1040.4,
+      152.4,
+      19.0
+    ],
+    "about": "Hold-down across the box, 6 in high, its V cut for an 88 mm body: it stacks on a v6f."
+  },
+  {
+    "partNumber": "B1.5-B40",
+    "kind": "bar",
+    "code": "b1.5",
+    "boxType": "B40",
+    "thicknessIn": null,
+    "sizeMm": [
+      1040.4,
+      38.1,
+      19.0
+    ],
+    "about": "Hold-down bar across the box, 1½ in high: screwed through each wall into its ends."
+  },
+  {
+    "partNumber": "DECK-B40",
+    "kind": "deck",
+    "code": "deck",
+    "boxType": "B40",
+    "thicknessIn": null,
+    "sizeMm": [
+      1016.0,
+      1016.0,
+      25.4
+    ],
+    "about": "Deck between two layers: a ¾ in sheet with a ¼ in grooved top."
+  },
+  {
+    "partNumber": "D12-B64",
+    "kind": "slide",
+    "code": "d12",
+    "boxType": "B64",
+    "thicknessIn": null,
+    "sizeMm": [
+      837.2,
+      304.8,
+      19.0
+    ],
+    "about": "Slide across the box, 12 in high: cut lower to the height of its layer."
+  },
+  {
+    "partNumber": "D6-B64",
+    "kind": "slide",
+    "code": "d6",
+    "boxType": "B64",
+    "thicknessIn": null,
+    "sizeMm": [
+      1650.0,
+      152.4,
+      19.0
+    ],
+    "about": "Slide along the box, 6 in high so a bar can cross it: cut lower beside lower parts."
+  },
+  {
+    "partNumber": "V6F-B64",
+    "kind": "cradle",
+    "code": "v6f",
+    "boxType": "B64",
+    "thicknessIn": null,
+    "sizeMm": [
+      837.2,
+      152.4,
+      19.0
+    ],
+    "about": "V cradle across the box, 6 in high: a V 5 in wide and 2½ in deep every 4 cells, grooved on top."
+  },
+  {
+    "partNumber": "HV6-88-B64",
+    "kind": "holddown",
+    "code": "hv6-88",
+    "boxType": "B64",
+    "thicknessIn": null,
+    "sizeMm": [
+      837.2,
+      152.4,
+      19.0
+    ],
+    "about": "Hold-down across the box, 6 in high, its V cut for an 88 mm body: it stacks on a v6f."
+  },
+  {
+    "partNumber": "B1.5-B64",
+    "kind": "bar",
+    "code": "b1.5",
+    "boxType": "B64",
+    "thicknessIn": null,
+    "sizeMm": [
+      837.2,
+      38.1,
+      19.0
+    ],
+    "about": "Hold-down bar across the box, 1½ in high: screwed through each wall into its ends."
+  },
+  {
+    "partNumber": "DECK-B64",
+    "kind": "deck",
+    "code": "deck",
+    "boxType": "B64",
+    "thicknessIn": null,
+    "sizeMm": [
+      1625.6,
+      812.8,
+      25.4
+    ],
+    "about": "Deck between two layers: a ¾ in sheet with a ¼ in grooved top."
+  },
+  {
+    "partNumber": "D6-4",
+    "kind": "slide",
+    "code": "d6-4",
+    "boxType": null,
+    "thicknessIn": null,
+    "sizeMm": [
+      428.1,
+      152.4,
+      19.0
+    ],
+    "about": "Short slide along the box, 4 cells out from an end wall, 6 in high: cut lower beside lower parts."
+  },
+  {
+    "partNumber": "W4",
+    "kind": "wedges",
+    "code": "w4",
+    "boxType": null,
+    "thicknessIn": null,
+    "sizeMm": [
+      152.4,
+      101.6,
+      19.0
+    ],
+    "about": "Folding wedge, 6 in long, ¼ to ¾ in thick, 4 in high: laid in pairs, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "W8",
+    "kind": "wedges",
+    "code": "w8",
+    "boxType": null,
+    "thicknessIn": null,
+    "sizeMm": [
+      203.2,
+      152.4,
+      19.0
+    ],
+    "about": "Folding wedge, 6 in long, ¼ to ¾ in thick, 8 in high: laid in pairs, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-0.125",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 0.125,
+    "sizeMm": [
+      203.2,
+      152.4,
+      3.2
+    ],
+    "about": "Packing strip, 0.125 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-0.250",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 0.25,
+    "sizeMm": [
+      203.2,
+      152.4,
+      6.3
+    ],
+    "about": "Packing strip, 0.25 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-0.375",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 0.375,
+    "sizeMm": [
+      203.2,
+      152.4,
+      9.5
+    ],
+    "about": "Packing strip, 0.375 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-0.500",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 0.5,
+    "sizeMm": [
+      203.2,
+      152.4,
+      12.7
+    ],
+    "about": "Packing strip, 0.5 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-0.625",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 0.625,
+    "sizeMm": [
+      203.2,
+      152.4,
+      15.9
+    ],
+    "about": "Packing strip, 0.625 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-0.750",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 0.75,
+    "sizeMm": [
+      203.2,
+      152.4,
+      19.0
+    ],
+    "about": "Packing strip, 0.75 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-0.875",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 0.875,
+    "sizeMm": [
+      203.2,
+      152.4,
+      22.2
+    ],
+    "about": "Packing strip, 0.875 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-1.000",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 1.0,
+    "sizeMm": [
+      203.2,
+      152.4,
+      25.4
+    ],
+    "about": "Packing strip, 1 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-1.125",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 1.125,
+    "sizeMm": [
+      203.2,
+      152.4,
+      28.6
+    ],
+    "about": "Packing strip, 1.125 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-1.250",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 1.25,
+    "sizeMm": [
+      203.2,
+      152.4,
+      31.8
+    ],
+    "about": "Packing strip, 1.25 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-1.375",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 1.375,
+    "sizeMm": [
+      203.2,
+      152.4,
+      34.9
+    ],
+    "about": "Packing strip, 1.375 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-1.500",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 1.5,
+    "sizeMm": [
+      203.2,
+      152.4,
+      38.1
+    ],
+    "about": "Packing strip, 1.5 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-1.625",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 1.625,
+    "sizeMm": [
+      203.2,
+      152.4,
+      41.3
+    ],
+    "about": "Packing strip, 1.625 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-1.750",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 1.75,
+    "sizeMm": [
+      203.2,
+      152.4,
+      44.4
+    ],
+    "about": "Packing strip, 1.75 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-1.875",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 1.875,
+    "sizeMm": [
+      203.2,
+      152.4,
+      47.6
+    ],
+    "about": "Packing strip, 1.875 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-2.000",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 2.0,
+    "sizeMm": [
+      203.2,
+      152.4,
+      50.8
+    ],
+    "about": "Packing strip, 2 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-2.125",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 2.125,
+    "sizeMm": [
+      203.2,
+      152.4,
+      54.0
+    ],
+    "about": "Packing strip, 2.125 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-2.250",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 2.25,
+    "sizeMm": [
+      203.2,
+      152.4,
+      57.1
+    ],
+    "about": "Packing strip, 2.25 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-2.375",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 2.375,
+    "sizeMm": [
+      203.2,
+      152.4,
+      60.3
+    ],
+    "about": "Packing strip, 2.375 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-2.500",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 2.5,
+    "sizeMm": [
+      203.2,
+      152.4,
+      63.5
+    ],
+    "about": "Packing strip, 2.5 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-2.625",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 2.625,
+    "sizeMm": [
+      203.2,
+      152.4,
+      66.7
+    ],
+    "about": "Packing strip, 2.625 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-2.750",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 2.75,
+    "sizeMm": [
+      203.2,
+      152.4,
+      69.8
+    ],
+    "about": "Packing strip, 2.75 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-2.875",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 2.875,
+    "sizeMm": [
+      203.2,
+      152.4,
+      73.0
+    ],
+    "about": "Packing strip, 2.875 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-3.000",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 3.0,
+    "sizeMm": [
+      203.2,
+      152.4,
+      76.2
+    ],
+    "about": "Packing strip, 3 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-3.125",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 3.125,
+    "sizeMm": [
+      203.2,
+      152.4,
+      79.4
+    ],
+    "about": "Packing strip, 3.125 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-3.250",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 3.25,
+    "sizeMm": [
+      203.2,
+      152.4,
+      82.5
+    ],
+    "about": "Packing strip, 3.25 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-3.375",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 3.375,
+    "sizeMm": [
+      203.2,
+      152.4,
+      85.7
+    ],
+    "about": "Packing strip, 3.375 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-3.500",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 3.5,
+    "sizeMm": [
+      203.2,
+      152.4,
+      88.9
+    ],
+    "about": "Packing strip, 3.5 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-3.625",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 3.625,
+    "sizeMm": [
+      203.2,
+      152.4,
+      92.1
+    ],
+    "about": "Packing strip, 3.625 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-3.750",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 3.75,
+    "sizeMm": [
+      203.2,
+      152.4,
+      95.2
+    ],
+    "about": "Packing strip, 3.75 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-3.875",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 3.875,
+    "sizeMm": [
+      203.2,
+      152.4,
+      98.4
+    ],
+    "about": "Packing strip, 3.875 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  },
+  {
+    "partNumber": "PK-4.000",
+    "kind": "packing",
+    "code": "packing",
+    "boxType": null,
+    "thicknessIn": 4.0,
+    "sizeMm": [
+      203.2,
+      152.4,
+      101.6
+    ],
+    "about": "Packing strip, 4 in thick: behind a wedge pair or alone, cut lower beside a lower part."
+  }
+]

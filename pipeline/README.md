@@ -9,6 +9,7 @@ Customer package in, pack plan out.
   - `rules.py`: the box, its grid and the catalog's sizes, and the small rules that count with them.
   - `fit.py`: how many parts a box takes, on its floor, in cradles or in layers.
   - `strategies.py`: which boxes an order ships in, and every way an order is tried.
+  - `catalog.py`: the stock as constants, each with its part number; each line of a pick list names the one it is pulled as.
   - `crate.py`: one box as it is filled: its pieces, the wedges and packing for each gap, and its pick list.
   - `layout.py`: where every part and piece goes in a box.
   - `checks.py`: checks 1 to 10, on the order and on each way a worker packs it.
@@ -19,7 +20,7 @@ Customer package in, pack plan out.
   highest total ranks first (a tie goes to the plan that ships less). Volume and boxes are rated against the leanest
   plan. Change a weight or a step there to change what wins; each plan card on the page has its scorecard.
 - `schema.py`: the order the service takes and the plan it gives back, declared once. Anything else in an order is refused,
-  and every answer is checked against it on the way out. `uv run python schema.py` writes them to `../docs/schema/`,
+  and every answer is checked against it on the way out. `uv run python schema.py` writes them to `../docs/schema/`, and the stock to `../docs/catalog.json`,
   and the page's types are generated from those (`npm run types`, which `npm run build` runs).
 - `app.py`: the web service around the planner. Each order is a job, and a pool of workers tries its candidate strategies.
 - `tests/`: a test file for each of the above.

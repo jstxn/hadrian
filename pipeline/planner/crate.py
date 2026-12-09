@@ -2,6 +2,7 @@
 from collections import Counter
 from math import floor, inf
 
+from .catalog import PACKING, pull
 from .rules import BOXES, IN, PLAY, REACH, STEP, WEDGE, P, T, eighths
 
 PICKS = ("slide", "deck", "cradle", "holddown", "bar", "wedges", "packing")  # the order a pick list is read in
@@ -60,6 +61,8 @@ class Crate:
                     if axis == "y":
                         at, size = at[::-1], size[::-1]
                     self.add(kind, piece, label, (*at, z), (*size, min(int(wedge[1:]) * IN, tall)), **more)
+                    if more.get("thicknessIn", 0) > PACKING[-1]:
+                        self.warnings.append(f"packing {more['thicknessIn']:g} in beside {name} is not in the catalog: stock strips are {PACKING[-1]:g} in at most.")
 
 
 def cut(kind, size):
@@ -71,7 +74,9 @@ def cut(kind, size):
 
 
 def pick_list(picks):
-    """{(kind, piece, thicknessIn, size): count} as the plan lists it: a line for each code in each size, counting single pieces.
+    """{(kind, piece, thicknessIn, size): count} as the plan lists it: a line for each code in each size, counting single pieces,
+    with the part number of the stock item it is pulled as (catalog.pull; None: not in the catalog).
     Only packing has a thickness: it is cut to its gap in eighths of an inch."""
     lines = sorted(picks.items(), key=lambda line: (PICKS.index(line[0][0]), line[0][1], line[0][2] or 0, line[0][3]))
-    return [{"piece": piece, "kind": kind, "thicknessIn": thick, "sizeMm": list(size), "count": n} for (kind, piece, thick, size), n in lines]
+    return [{"piece": piece, "kind": kind, "partNumber": pull(piece, thick, size), "thicknessIn": thick, "sizeMm": list(size), "count": n}
+            for (kind, piece, thick, size), n in lines]

@@ -1,7 +1,7 @@
 # What the planner's rules run on
 
 Every value the packing rules in `pipeline/planner/` use: what the customer's order gives, and what is fixed in the code. The fixed values are in
-`rules.py`, but for `CARTON` (`checks.py`) and `PRIORITIES` and `KEEP` (`ranking.py`). Each fixed value says where it comes from.
+`rules.py`, but for `CARTON` (`checks.py`), `PRIORITIES` and `KEEP` (`ranking.py`), and the stock (`catalog.py`). Each fixed value says where it comes from.
 **Settled** values are the joint rules proved in the crate model (`docs/HANDOFF.md` §10). **Proposed** values are from the blueprint sheets, not yet agreed with Hadrian. A **placeholder** is a guess to replace. Lengths are mm and masses kg.
 
 ## From the order
@@ -75,6 +75,25 @@ Every value the packing rules in `pipeline/planner/` use: what the customer's or
 |---|---|---|---|
 | `LIMIT` | 30, 50, 200, 250 kg of parts (B16 to B64) | Placeholder, untested | Parts per box by weight: ⌊limit ÷ part mass⌋. |
 | `CARTON` | 25 kg and 600 longest side | Placeholder | An order no heavier and no longer may only need a carton. |
+
+## The stock
+
+`catalog.py` declares every stock item as a constant with its part number, and `docs/catalog.json` lists them
+(`uv run python schema.py` rewrites it, and a test fails when it falls behind). Each line of a plan's pick list names
+the part number it is pulled as: the smallest stock item of its code, and for packing of its thickness, that it can be
+cut from. Slides, wedges and packing are cut lower beside a lower part; the rest are used as they are.
+
+| Stock | Part numbers | Each |
+|---|---|---|
+| Boxes | `B16`, `B24`, `B40`, `B64` | A stock box with its lid. |
+| Slides | `D12-B16` to `D12-B64`, `D6-B16` to `D6-B64`, `D6-4` | A d12 across a box, 12 in high; a d6 along it, 6 in high; the d6-4 from an end wall to 4 cells out (`SHORT`). |
+| Cradles, hold-downs, bars | `V6F-B16`, `HV6-88-B16`, `B1.5-B16` and so on | One of each for every box, across it. The hold-down is cut for an 88 mm body. |
+| Decks | `DECK-B16` to `DECK-B64` | One for every box. |
+| Wedges | `W4`, `W8` | 4 in and 8 in high, laid in pairs. |
+| Packing | `PK-0.125` to `PK-4.000` | A strip in each ⅛ in up to 4 in (`PACKING`, a placeholder), 6 in long and 8 in high. |
+
+Not stocked, so its pick-list line has no part number and the plan warns of it: a hold-down for any body but 88 mm,
+a short slide of any length but 4 cells, and packing over 4 in.
 
 ## Ranking
 

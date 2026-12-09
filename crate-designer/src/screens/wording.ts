@@ -33,6 +33,3 @@ export function told(checks: Check[], warnings: string[], crated: boolean) {
   const once = [...new Map(lines.map((line) => [line.title, line])).values()];
   return (where: Where) => once.filter((line) => line.where === where);
 }
-
-/** The pieces a plan uses that the catalog doesn't have yet, by code: a warning about one names it first. */
-export const uncatalogued = (warnings: string[]) => new Set(warnings.filter((w) => /not in the catalog/.test(w)).map((w) => w.split(' ')[0]));
