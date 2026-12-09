@@ -2,7 +2,7 @@
 
 Every value the packing rules in `pipeline/planner/` use: what the customer's order gives, and what is fixed in the code. The fixed values are in
 `rules.py`, but for `CARTON` (`checks.py`), `PRIORITIES` and `KEEP` (`ranking.py`), and the stock (`catalog.py`). Each fixed value says where it comes from.
-**Settled** values are the joint rules proved in the crate model (`docs/HANDOFF.md` §10). **Proposed** values are from the blueprint sheets, not yet agreed with Hadrian. A **placeholder** is a guess to replace. Lengths are mm and masses kg.
+**Settled** values are the joint rules proved in the crate model (`docs/HANDOFF.md` §9). **Proposed** values are from the blueprint sheets, not yet agreed with Hadrian. A **placeholder** is a guess to replace. Lengths are mm and masses kg.
 
 ## From the order
 

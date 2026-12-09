@@ -7,7 +7,6 @@ import { layerOf } from '../crate/layout';
 import type { Box } from '../schema/plan.schema';
 import { drawBox } from './box';
 import { FADE, layerColor, PAPER } from './colors';
-import { seam } from './guides';
 import { drawPiece } from './pieces';
 import { path, type Hit } from './shapes';
 
@@ -26,7 +25,7 @@ const APART = 2; // grid cells between one crate's inside and the next's
 /** Boxes and their pieces in a row centred on the origin, and where to stand to see all of it in a view of this width over height. */
 export function stage(boxes: Box[], aspect: number) {
   const ny = Math.max(...boxes.map((box) => box.cells[1]));
-  const content = new THREE.Group(), crates: THREE.Group[] = [], pieces: THREE.Mesh[] = [], shells: THREE.Mesh[][] = [], levels: THREE.Group[][] = [], seams: THREE.Group[][] = [];
+  const content = new THREE.Group(), crates: THREE.Group[] = [], pieces: THREE.Mesh[] = [], shells: THREE.Mesh[][] = [], levels: THREE.Group[][] = [];
   const outer: THREE.Object3D[] = [];
   let nx = -APART;
   boxes.forEach((box, i) => {
@@ -41,7 +40,6 @@ export function stage(boxes: Box[], aspect: number) {
     const crate = new THREE.Group().add(...drawn.parts, ...drawn.extras, ...layered);
     levels.push(layered);
     outer.push(...drawn.outer);
-    seams.push(decks.map((z) => seam(box, z))); // the live view adds them: the still pictures stay plain
     crate.position.set((nx + APART) * PITCH, 0, Math.floor((ny - box.cells[1]) / 2) * PITCH); // on the grid, centred across the row
     crate.traverse((object) => { object.userData.crate = i; });
     nx += APART + box.cells[0];
@@ -56,7 +54,7 @@ export function stage(boxes: Box[], aspect: number) {
   // The height counts twice, or a box about as tall as it is wide would not fit the view.
   // A view narrower than about 9:5 sees less to the sides, so stand further back there.
   const reach = Math.hypot(L, W, 2 * H) * Math.max(1, 1.8 / (aspect || 1.8));
-  return { content, crates, pieces, shells, levels, seams, outer, cells: [nx, ny] as [number, number], target: new THREE.Vector3(0, H / 4, 0), eye: new THREE.Vector3(-0.5 * reach, 0.9 * reach, 1.1 * reach) };
+  return { content, crates, pieces, shells, levels, outer, cells: [nx, ny] as [number, number], target: new THREE.Vector3(0, H / 4, 0), eye: new THREE.Vector3(-0.5 * reach, 0.9 * reach, 1.1 * reach) };
 }
 
 /**

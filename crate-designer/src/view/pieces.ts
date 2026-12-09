@@ -35,10 +35,21 @@ function notched([thick, long, high]: Vec, y0: number, cuts: NonNullable<Piece['
 
 /** One edge of a board's side, left to right along its length: at base, except at height over each step. Its corners. */
 function edge(long: number, steps: Step[], base: number) {
-  const corners: [number, number][] = [];
-  let u = 0;
+  const merged: Step[] = [];
   for (const [from, to, height] of [...steps].sort((a, b) => a[0] - b[0])) {
     const a = Math.max(from, 0), b = Math.min(to, long);
+    if (b <= a) continue;
+    const prev = merged.at(-1);
+    if (prev && a <= prev[1] + 0.01) {
+      prev[1] = Math.max(prev[1], b);
+      prev[2] = base === 0 ? Math.max(prev[2], height) : Math.min(prev[2], height);
+    } else {
+      merged.push([a, b, height]);
+    }
+  }
+  const corners: [number, number][] = [];
+  let u = 0;
+  for (const [a, b, height] of merged) {
     if (a > u) corners.push([u, base], [a, base]);
     corners.push([a, height], [b, height]);
     u = b;

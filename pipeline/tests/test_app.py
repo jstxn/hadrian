@@ -1,4 +1,6 @@
 """uv run python -m unittest"""
+import asyncio
+from concurrent.futures import Future
 import io
 import json
 import os
@@ -106,6 +108,56 @@ class Jobs(unittest.TestCase):
     def test_an_order_stopped_by_a_check_ends_without_reaching_the_workers(self):
         job = self.run_job(changed(SAMPLES["One part, turned a quarter turn to fit a B16"], ("parts", 0, "mass"), None))
         self.assertEqual((job["status"], job["total"], job["result"]["outcome"]), ("done", 0, "ask_customer"))
+
+    def test_mid_loop_submission_failure_marks_the_job_failed_instead_of_running_forever(self):
+        first = Future()
+        calls = 0
+
+        def flaky(*_task):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                return first
+            raise RuntimeError("pool crashed mid-submit")
+
+        with mock.patch.object(app, "JOBS", {}), mock.patch.object(app, "work", side_effect=flaky):
+            job = app.start(app.Order.model_validate(SAMPLES["One part, turned a quarter turn to fit a B16"]))
+        self.assertEqual(job["status"], "failed")
+        self.assertIn("pool crashed mid-submit", job["error"])
+        self.assertTrue(first.cancelled())
+
+    def test_eviction_runs_when_concurrent_jobs_finish(self):
+        # submit 4 concurrent running jobs with KEEP_JOBS = 2: none evicted while running, then oldest 2 evicted on completion
+        pending = []
+
+        def hold(*_task):
+            f = Future()
+            pending.append(f)
+            return f
+
+        one = SAMPLES["One part, turned a quarter turn to fit a B16"]
+        with mock.patch.object(app, "JOBS", {}), mock.patch.object(app, "KEEP_JOBS", 2), \
+             mock.patch.object(app, "candidates", return_value=[{"grouping": "separate", "box": "B16", "turn": None, "center": True}]), \
+             mock.patch.object(app, "work", side_effect=hold):
+            jobs = [app.start(app.Order.model_validate(one)) for _ in range(4)]
+            self.assertEqual(len(app.JOBS), 4)
+            # finish them in order without submitting any new job
+            sample_result = app.evaluate(jobs[0]["order"], {"grouping": "separate", "box": "B16", "turn": None, "center": True})
+            for f in pending:
+                f.set_result(sample_result)
+            self.assertEqual(list(app.JOBS), [jobs[2]["id"], jobs[3]["id"]])
+
+    def test_lifespan_creates_and_shuts_down_pool_cleanly_across_restarts(self):
+        async def cycle():
+            async with app.lifespan(app.app):
+                self.assertIsNotNone(app.app.state.pool)
+                job = self.run_job(SAMPLES["One part, turned a quarter turn to fit a B16"])
+                self.assertEqual(job["status"], "done")
+            self.assertIsNone(app.app.state.pool)
+
+        with mock.patch.object(app, "JOBS", {}), mock.patch.object(app, "SAMPLES", []):
+            asyncio.run(cycle())
+            asyncio.run(cycle())
 
 
 if __name__ == "__main__":

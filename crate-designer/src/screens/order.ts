@@ -29,15 +29,15 @@ const view = createView($('canvas'), (hit, event) => tooltip(hit, event, row.cra
 const pressed = (id: string) => $(id).getAttribute('aria-pressed') === 'true';
 const press = (id: string, on: boolean) => $(id).setAttribute('aria-pressed', String(on));
 let wasBare = false; // whether "Hide box" was on before "View layers" turned it on
-$('explode').addEventListener('click', () => { // the layers lifted apart to look into each, with the box hidden; or put back, the box as it was
-  const apart = !pressed('explode');
+function setExplode(apart: boolean, instant = false) {
   press('explode', apart);
   $('explode').textContent = apart ? 'Put layers back' : 'View layers';
   if (apart) wasBare = pressed('bare');
   press('bare', apart || wasBare);
   view.hideBox(pressed('bare'));
-  view.explode(apart);
-});
+  view.explode(apart, instant);
+}
+$('explode').addEventListener('click', () => setExplode(!pressed('explode')));
 $('bare').addEventListener('click', () => {
   press('bare', !pressed('bare'));
   wasBare = pressed('bare'); // a choice made by hand is the one "Put layers back" goes back to
@@ -56,22 +56,36 @@ export function waiting(words: string | null) {
   $('wait').lastElementChild!.textContent = words;
 }
 
+/** Stop any active poll loop when leaving an order screen; drop an unfinished job so returning resumes polling. */
+export function stopWatching() {
+  watching++;
+  if (open?.job.status === 'running') open = null;
+}
+
 /** Open this job, and keep it up to date until the workers are done with it. False when the service no longer has it. */
-export async function watch(id: string) {
+export async function watch(id: string, onGone?: () => void) {
   const mine = ++watching;
   waiting('Opening the order');
   const first = await api<Job>(`jobs/${id}`);
+  if (mine !== watching) return true;
   if (first.status === 404) {
     waiting(null);
     return false;
   }
-  if (mine !== watching) return true;
   open = { job: first.data, strategy: 0, box: 0 };
   void (async () => {
     for (let job = first.data; job.status === 'running'; ) {
       await new Promise((resolve) => setTimeout(resolve, 250));
-      ({ data: job } = await api<Job>(`jobs/${id}`));
       if (mine !== watching) return;
+      const next = await api<Job>(`jobs/${id}`);
+      if (mine !== watching) return;
+      if (next.status === 404) {
+        open = null;
+        waiting(null);
+        onGone?.();
+        return;
+      }
+      job = next.data;
       open = { job, strategy: 0, box: 0 };
       drawResult();
     }
@@ -104,7 +118,15 @@ export function drawResult() {
   drawDetails(all, open!.box, strategy, order);
   $('result').classList.toggle('open', box != null); // no crate to show (a carton, or still planning): the answer takes the whole screen
   const weights = Object.fromEntries((order?.parts ?? []).map((part) => [part.partNumber, part.mass as number])); // there are crates only once every part has a mass: check 5
-  if (!$('result').hidden) $('explode').hidden = view.show(box ? all : [], open!.box, weights) < 2; // only crates of layers can be pulled apart
+  if (!$('result').hidden) {
+    const crates = box ? all : [];
+    const layered = crates.some((each) => each.pieces.some((p) => p.kind === 'deck'));
+    if (!layered && pressed('explode')) { // reset exploded/hidden box state before showing a single-layer crate whose toggle is hidden
+      wasBare = false;
+      setExplode(false, true);
+    }
+    $('explode').hidden = view.show(crates, open!.box, weights) < 2; // only crates of layers can be pulled apart
+  }
   if (!$('customer').hidden) drawCustomer(job, strategy, checks); // the sheets to print are drawn only while on show
   if (!$('factory').hidden) drawFactory(job, strategy, checks);
 }

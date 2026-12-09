@@ -1,5 +1,6 @@
 """uv run python -m unittest"""
 import json
+import time
 import unittest
 from collections import Counter
 from unittest import mock
@@ -202,6 +203,44 @@ class Checks(unittest.TestCase):
         self.assertEqual(("b1.5" in picks(tall(303)["pickList"]), tall(303)["unheld"]), (False, []))  # within 3 mm of the lid
         self.assertIn("too close for a bar", tall(290)["unheld"][0])                        # 14.8 mm under it: neither
 
+    def test_zoned_short_slides_do_not_overlap_and_all_pieces_stay_disjoint(self):
+        def overlaps(box, kinds=None):
+            bad = []
+            pieces = [p for p in box["pieces"] if kinds is None or p["kind"] in kinds]
+            for i, a in enumerate(pieces):
+                for b in pieces[i + 1:]:
+                    # perpendicular slides intentionally half-lap; round parts sit inside their V cradles/hold-downs
+                    if a["kind"] == b["kind"] == "slide" and a["groove"][0] != b["groove"][0]:
+                        continue
+                    if ("body" in a and b["kind"] in ("cradle", "holddown")) or ("body" in b and a["kind"] in ("cradle", "holddown")):
+                        continue
+                    shared = [min(a["at"][k] + a["size"][k], b["at"][k] + b["size"][k]) - max(a["at"][k], b["at"][k]) for k in range(3)]
+                    if all(s > 0.05 for s in shared):
+                        bad.append((a["label"], b["label"], [round(s, 2) for s in shared]))
+            return bad
+
+        # full-width B24 zoned (3 + 3 == 6 cells): aligned same-height y3 slides merge into one d6
+        a = {**BRACKET, "partNumber": "ZN-A", "size": {"length": 250, "width": 250, "height": 180}, "mass": 8}
+        b = {**BRACKET, "partNumber": "ZN-B", "size": {"length": 250, "width": 250, "height": 180}, "mass": 8}
+        same = layout.lay_out("B24", [(a, 2, 0, "W"), (b, 2, 0, "E")])
+        self.assertEqual(overlaps(same), [])
+        self.assertEqual([(p["piece"], p["groove"]) for p in same["pieces"] if p["kind"] == "slide" and p["groove"] == "y3"], [("d6", "y3")])
+
+        # aligned different-height y3 slides butt cleanly at the shared crossing slide's centre line (3 * P)
+        low = {**b, "size": {"length": 250, "width": 250, "height": 100}}
+        diff = layout.lay_out("B24", [(a, 2, 0, "W"), (low, 2, 0, "E")])
+        self.assertEqual(overlaps(diff), [])
+        y3 = [p for p in diff["pieces"] if p["kind"] == "slide" and p["groove"] == "y3"]
+        self.assertEqual(len(y3), 2)
+        self.assertAlmostEqual(y3[0]["at"][0] + y3[0]["size"][0], y3[1]["at"][0], delta=0.01)
+
+        # structural boards and parts stay disjoint across all sample-order plans
+        structural = {"part", "slide", "deck", "bar", "cradle", "holddown"}
+        for name, sample in SAMPLES.items():
+            for s in planner.plan(sample)["strategies"][:1]:
+                for box in s["boxes"]:
+                    self.assertEqual(overlaps(box, structural), [], f"{name} ({box['boxType']})")
+
 
 
 class Layers(unittest.TestCase):
@@ -256,7 +295,24 @@ class Layers(unittest.TestCase):
                     self.assertEqual(shipped, Counter({part["partNumber"]: n for part, n in lines}), strategy["name"])
 
 
+    def test_stacked_handles_maximum_quantities_and_lid_dead_zone(self):
+        # 100,000 tiny light parts: used to scan linearly per box and stall for hours
+        light = {**BRACKET, "partNumber": "TINY-1", "size": {"length": 250, "width": 250, "height": 40}, "mass": 0.001}
+        t0 = time.monotonic()
+        specs = strategies.stacked([(light, 100_000)], None, None, None)
+        self.assertLess(time.monotonic() - t0, 0.5)
+        self.assertEqual(sum(n * times for _, zones, times in specs for _, n, *_ in zones), 100_000)
+
+        # non-monotonicity: 1 layer of `thin` lands in the dead zone (267.4 mm), while 2 layers reach the lid (304.8 mm)
+        heavy = {**BRACKET, "partNumber": "HVY", "size": {"length": 180, "width": 180, "height": 230}, "mass": 10}
+        thin = {**BRACKET, "partNumber": "THN", "size": {"length": 180, "width": 180, "height": 9}, "mass": 1}
+        self.assertIsNone(fit.layered("B24", [(heavy, 1, 0), (thin, 1, 0)]))
+        self.assertEqual(fit.max_layered("B24", [(heavy, 1, 0)], thin, 0, 20), 15)  # 6 decked + 9 top
+
+
 class Priorities(unittest.TestCase):
+
+
     VALVES = "Small boxes or one big one: the score decides"
 
     def test_six_valve_bodies_get_one_centred_box_with_the_splits_offered_behind_it(self):

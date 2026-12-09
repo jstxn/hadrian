@@ -222,8 +222,13 @@ const order = () => ({
   shipping: { maxBoxMass: typed(cap.value) },
 });
 
+let submitting = false;
 async function submit(event: Event) {
   event.preventDefault();
+  if (submitting) return;
+  const button = $('form').querySelector<HTMLButtonElement>('button[type="submit"]');
+  submitting = true;
+  if (button) button.disabled = true;
   try {
     const { status, data } = await api<Job & { detail: Refused[] }>('jobs', order());
     if (status === 422) return showErrors(data.detail);
@@ -231,6 +236,9 @@ async function submit(event: Event) {
     navigate(`#/orders/${data.id}`);
   } catch (error) {
     failed(error);
+  } finally {
+    submitting = false;
+    if (button) button.disabled = false;
   }
 }
 
@@ -244,14 +252,25 @@ $('files').addEventListener('change', (event) => {
   void bring(Array.from(input.files ?? []));
   input.value = ''; // so that choosing the same file again still counts as a change
 });
-// the whole page takes a drop: missing the box must not make the browser open the file in place of the page
-window.addEventListener('dragover', (event) => {
+// Step 1 and Step 2 take a drop anywhere on the page: missing the box must not make the browser open the file in place of the page
+const onForm = () => document.body.dataset.screen === 'bring' || document.body.dataset.screen === 'check';
+let dragDepth = 0;
+window.addEventListener('dragenter', (event) => {
+  if (!onForm()) return;
   event.preventDefault();
-  $('drop').classList.add('over');
+  if (++dragDepth === 1) $('drop').classList.add('over');
 });
-window.addEventListener('dragleave', () => $('drop').classList.remove('over'));
-window.addEventListener('drop', (event) => {
+window.addEventListener('dragover', (event) => {
+  if (!onForm()) return;
   event.preventDefault();
+});
+window.addEventListener('dragleave', () => {
+  if (dragDepth > 0 && --dragDepth === 0) $('drop').classList.remove('over');
+});
+window.addEventListener('drop', (event) => {
+  dragDepth = 0;
   $('drop').classList.remove('over');
+  if (!onForm()) return;
+  event.preventDefault();
   void bring(Array.from(event.dataTransfer?.files ?? []));
 });

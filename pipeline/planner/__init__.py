@@ -2,7 +2,7 @@
 
     uv run python -m unittest tests.test_planner
 
-The counting rules of the slotted-grid crate (docs/HANDOFF.md section 10). Their pick lists, bays and gaps are checked
+The counting rules of the slotted-grid crate (docs/HANDOFF.md section 9). Their pick lists, bays and gaps are checked
 against what crate-model/grid_crate.py reports for the same layouts: fixtures/engine-orders.json and engine-mixed.json.
 
 Lengths are mm and masses kg. A box is measured from its inside north-west corner at floor level: x runs east,

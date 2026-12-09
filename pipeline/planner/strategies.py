@@ -2,7 +2,7 @@
 (rule 11), and every way an order is tried."""
 from itertools import product
 
-from .fit import capacity, layered
+from .fit import capacity, layered, max_layered
 from .rules import BOXES, T, by_weight, cells, footprint, is_round, items, limit, load, shipped, volume
 
 
@@ -97,9 +97,14 @@ def stacked(lines, cap, box, turn):
         for part, left in flat:
             t, room = capacity(bt, part, cap, turn)[1], limit(bt, cap)
             while left:
-                k = next((k for k in range(min(left, by_weight(room - load(group), part)), 0, -1) if layered(bt, group + [(part, k, t)])), 0)
+                k = max_layered(bt, group, part, t, min(left, by_weight(room - load(group), part)))
                 if not k and not group:
                     return None  # it doesn't go in this box type at all
+                if k and not group and k < left:
+                    full = (left - 1) // k  # fill identical full boxes at once, leaving the last box in `group` for the next part type
+                    specs.append(boxed(bt, [(part, k, t)], full))
+                    left -= full * k
+                    continue
                 if k:
                     group, left = group + [(part, k, t)], left - k
                 if left:  # the box is full: a new one
@@ -109,7 +114,7 @@ def stacked(lines, cap, box, turn):
         merged = []  # boxes packed alike are one line, counted
         for spec in specs:
             alike = merged and merged[-1][:2] == spec[:2]
-            merged[-1:] = [(spec[0], spec[1], merged[-1][2] + 1)] if alike else merged[-1:] + [spec]
+            merged[-1:] = [(spec[0], spec[1], merged[-1][2] + spec[2])] if alike else merged[-1:] + [spec]
         return merged
 
     def option(bt):

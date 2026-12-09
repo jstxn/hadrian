@@ -8,9 +8,11 @@ Nothing here decides how to pack.
 """
 import io
 import json
+import math
 import re
 import struct
 import zipfile
+import zlib
 from itertools import product
 from pathlib import PurePosixPath
 
@@ -23,17 +25,34 @@ TO_MM = {"mm": 1, "m": 1000, "in": 25.4}
 UNREADABLE = (ValueError, KeyError, IndexError, TypeError, struct.error, RecursionError)
 
 
+def _reject_constant(token):
+    raise ValueError(f"unsupported JSON value: {token}")
+
+
+def load_json(data):
+    """Parse strict JSON: reject NaN, Infinity and -Infinity."""
+    return json.loads(data, parse_constant=_reject_constant)
+
+
+def positive_number(value):
+    """True for a finite positive int/float, excluding booleans."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value > 0
+
+
 def unpack(files):
     """Loose files, and the contents of any zip among them, as (name, bytes). A zip's folders are dropped from the names."""
-    out = []
+    out, budget = [], read_package.MAX_PACKAGE
     for name, data in files:
         if PurePosixPath(name).suffix.lower() != ".zip":
+            budget -= len(data)
+            need(budget >= 0, f"Package: it unpacks to more than {read_package.MAX_PACKAGE // 10**6} MB.")
             out.append((PurePosixPath(name).name, data))
             continue
         try:
-            inner = read_package.load_zip(io.BytesIO(data))
-        except zipfile.BadZipFile:
+            inner = read_package.load_zip(io.BytesIO(data), max_package=budget)
+        except (zipfile.BadZipFile, zlib.error, RuntimeError):
             raise ValueError(f"{name} is not a zip file we can open.") from None
+        budget -= sum(len(content) for content in inner.values())
         out += [(PurePosixPath(path).name, content) for path, content in inner.items()]
     need(out, "There were no files to read.")
     need(len(out) <= MAX_FILES, f"That is more than {MAX_FILES} files in one go.")
@@ -60,7 +79,7 @@ def read_glb(data):
     """
     magic, _version, _length, size, kind = struct.unpack_from("<4sIII4s", data)
     need(magic == b"glTF" and kind == b"JSON", "not a GLB file")
-    doc = json.loads(data[20:20 + size])
+    doc = load_json(data[20:20 + size])
     points, rounds, seen = [], [], set()
 
     def walk(index, above):
@@ -84,15 +103,16 @@ def read_glb(data):
         walk(root, [[float(r == c) for c in range(4)] for r in range(4)])
     need(points, "the model has no meshes")
     extents = [max(axis) - min(axis) for axis in zip(*points)]
+    need(all(math.isfinite(v) for v in extents), "the model has non-finite sizes")
     # a cylinder nearly as long as the part is its body: what cradles would carry
-    body = [diameter for height, diameter in rounds if height >= 0.9 * max(extents)]
+    body = [diameter for height, diameter in rounds if height >= 0.9 * max(extents) and math.isfinite(diameter)]
     return {"extents": extents, "body": max(body) if body else None}
 
 
 def parts_file(data):
     """A parts file as the sample set has it: {"parts": [{"id", "name", "model", "mass_kg", "dimensions_mm"}], ...}, or None."""
     try:
-        doc = json.loads(data)
+        doc = load_json(data)
     except ValueError:
         return None
     listed = doc.get("parts") if isinstance(doc, dict) else None
@@ -138,8 +158,8 @@ def read_files(files):
     for _, doc in described:
         for p in doc["parts"]:
             model, dims = models.get(p.get("model")), p.get("dimensions_mm")
-            dims = dims if isinstance(dims, list) and len(dims) == 3 and all(isinstance(v, (int, float)) and v > 0 for v in dims) else None
-            mass = p.get("mass_kg") if isinstance(p.get("mass_kg"), (int, float)) and p["mass_kg"] > 0 else None
+            dims = dims if isinstance(dims, list) and len(dims) == 3 and all(positive_number(v) for v in dims) else None
+            mass = p.get("mass_kg") if positive_number(p.get("mass_kg")) else None
             listed.add(p.get("model"))
             entry = row(p["id"], p.get("name"), dims or (model and measured(model)), mass, model and model["body"] and model["body"] * scale,
                         {"partNumber": "parts file", "size": "parts file" if dims else model and "model", "mass": mass and "parts file",

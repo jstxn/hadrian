@@ -5,7 +5,7 @@
 import './screens/sides';
 import { navigate } from './dom';
 import { drawRows } from './screens/form';
-import { drawResult, open, waiting, watch } from './screens/order';
+import { drawResult, open, stopWatching, waiting, watch } from './screens/order';
 import { drawRuns } from './screens/orders';
 import { drawSamples } from './screens/samples';
 import { failed, showErrors } from './service';
@@ -24,27 +24,37 @@ function go(to: Screen) {
   }
   scrollTo(0, 0);
   document.querySelector('main')!.focus({ preventScroll: true }); // the button that brought us here may be gone: keyboard and screen reader go on from the top of the new screen
-  if (open) drawResult(); // the 3D view can only be drawn once its screen is showing
+  if (open && (to === 'crates' || to === 'customer' || to === 'factory')) drawResult(); // only draw order screens when showing one
 }
 
+async function missingOrder() {
+  history.replaceState(null, '', '#/orders'); // the address of an order that is gone is not one to come back to
+  await route();
+  showErrors([{ loc: ['', 'Order'], msg: 'the planner no longer has this one. It keeps the latest 50 orders, and only until it restarts.' }]);
+}
+
+let routed = 0;
 /** Where each screen lives: #/new, #/new/check, #/orders, #/orders/<id>, #/orders/<id>/customer and #/orders/<id>/factory. Anything else is New. */
 async function route() {
+  const turn = ++routed;
   const [, page, id, part] = location.hash.split('/');
   showErrors([]); // what went wrong belongs to the page it went wrong on
   if (page !== 'orders') {
+    stopWatching();
     if (id === 'check') return go('check');
     go('bring');
     return drawSamples();
   }
   if (!id) {
+    stopWatching();
     go('orders');
     return drawRuns();
   }
-  if (open?.job.id !== id && !(await watch(id))) {
-    history.replaceState(null, '', '#/orders'); // the address of an order that is gone is not one to come back to
-    await route();
-    return showErrors([{ loc: ['', 'Order'], msg: 'the planner no longer has this one. It keeps the latest 50 orders, and only until it restarts.' }]);
+  if (open?.job.id !== id && !(await watch(id, () => void missingOrder().catch(failed)))) {
+    if (turn !== routed) return;
+    return missingOrder();
   }
+  if (turn !== routed) return;
   go(part === 'customer' || part === 'factory' ? part : 'crates');
 }
 const where = (to: Screen) => ({ bring: '#/new', check: '#/new/check', orders: '#/orders', crates: `#/orders/${open?.job.id}`,

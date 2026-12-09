@@ -6,7 +6,7 @@ import { PITCH } from '../crate/box';
 import type { Box } from '../schema/plan.schema';
 import { ring } from './box';
 import { glow } from './glow';
-import { guide, turnTags } from './guides';
+import { guide, seam, turnTags } from './guides';
 import { fade, mark } from './highlight';
 import { free, type Hit } from './shapes';
 import { backdrop, stage, world } from './stage';
@@ -61,8 +61,10 @@ export function createView(host: HTMLElement, onHover: (hit: Hit | null, event?:
   let lit: THREE.Mesh[] = []; // the piece under the pointer, or every mesh of its box when it is on a box
 
   new ResizeObserver(() => {
-    renderer.setSize(host.clientWidth, host.clientHeight);
-    camera.aspect = host.clientWidth / host.clientHeight;
+    const width = host.clientWidth, height = host.clientHeight;
+    if (!width || !height) return;
+    renderer.setSize(width, height);
+    camera.aspect = width / height;
     camera.updateProjectionMatrix();
     render();
   }).observe(host);
@@ -215,10 +217,16 @@ export function createView(host: HTMLElement, onHover: (hit: Hit | null, event?:
     controls.update();
     render();
   }
-  /** "View layers": the layers move apart, or back together, over most of a second; at once for anyone who asks for less motion. */
-  function explode(on: boolean) {
+  /** "View layers": the layers move apart, or back together, over most of a second; at once for anyone who asks for less motion or when resetting. */
+  function explode(on: boolean, instant = false) {
     cancelAnimationFrame(frame);
     if (!on && focused) focus(null); // the labels go with the gaps, so nothing would bring the faded layers back
+    if (instant) {
+      apart = on ? 1 : 0;
+      if (!on) gaps = rest();
+      if (content) spread();
+      return;
+    }
     const from = apart, to = on ? 1 : 0, start = performance.now(), ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700;
     const step = (now: number) => {
       const u = ms ? Math.min(1, (now - start) / ms) : 1;
@@ -254,11 +262,15 @@ export function createView(host: HTMLElement, onHover: (hit: Hit | null, event?:
     risen = backed = tilted = 0;
     onHover(null);
     if (boxes.length) {
-      const staged = stage(boxes, host.clientWidth / host.clientHeight);
-      ({ content, pieces, shells, levels, seams, outer } = staged);
+      const staged = stage(boxes, host.clientWidth && host.clientHeight ? host.clientWidth / host.clientHeight : 1.8);
+      ({ content, pieces, shells, levels, outer } = staged);
       gaps = rest();
       for (const each of outer) each.visible = !bare;
-      seams.forEach((lines, i) => lines.length && staged.crates[i].add(...lines));
+      seams = boxes.map((box, i) => { // deck seams live in the live view only: still pictures stay plain and leak nothing
+        const lines = box.pieces.filter((p) => p.kind === 'deck').map((p) => seam(box, p.at[2]));
+        if (lines.length) staged.crates[i].add(...lines);
+        return lines;
+      });
       guides = levels.map((layered, i) => (layered.length > 1 ? guide(boxes[i], layered) : null));
       guides.forEach((each, i) => each?.drops.length && staged.crates[i].add(...each.drops));
       shell = shells.flat();

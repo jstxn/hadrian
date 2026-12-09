@@ -105,20 +105,37 @@ def lay_grid(crate, zones, center=True, z0=0, decked=False, layer=""):
     for k in sorted(xs):
         tall = "full-height slide" if across == H else f"slide cut to {across:.0f} mm, up to the {'deck' if decked else 'lid'},"
         crate.across("slide", "d12", f"d12: {tall} across the box in groove x{k}{layer}", k, z0, across)
-    for z in zones:
+    y_plans = [(z, min(D6, z.part["size"]["height"] + PLAY if decked else z.part["size"]["height"]), between(z.r0, z.cy, z.gy, ny)) for z in zones]
+    # when West and East strips meet at one shared crossing slide (z_w.cx == z_e.c0), aligned y-slides must not overlap across it
+    by_side = {z.side: (z, along, set(ys)) for z, along, ys in y_plans if z.side}
+    meet = "W" in by_side and "E" in by_side and by_side["W"][0].cx == by_side["E"][0].c0
+    shared_ys = by_side["W"][2] & by_side["E"][2] if meet else set()
+    merged_ys = shared_ys if meet and abs(by_side["W"][1] - by_side["E"][1]) < 1e-6 else set()
+    for k in sorted(merged_ys):
+        along = by_side["W"][1]
+        low = "low slide" if along == D6 else f"slide cut to {along:.0f} mm"
+        crate.add("slide", "d6", f"d6: {low} along the box in groove y{k}{layer}", (-REACH, k * P - T / 2, z0), (L + 2 * REACH, T, along), groove=f"y{k}")
+        short = (across if decked else H - z0) - along
+        if along == D6 and short > PLAY:
+            crate.warnings.append(f"Groove y{k}: the stack stops {short:.0f} mm short of the {'deck' if decked else 'lid'}, so nothing holds it down.")
+    for z, along, ys in y_plans:
         name, h = z.part["partNumber"], z.part["size"]["height"]
-        along = min(D6, h + PLAY if decked else h)  # cut down beside a lower part, so a bar crosses it
-        ys = between(z.r0, z.cy, z.gy, ny)
-        # a short slide runs from its zone's end wall to the far face of the slide that closes the zone
-        piece, lo, hi = (("d6", -REACH, L + REACH) if not z.side else (f"d6-{z.cx}", -REACH, z.cx * P + T / 2) if z.side == "W"
-                         else (f"d6-{z.cx}", z.c0 * P - T / 2, L + REACH))
-        for k in ys:
+        piece = "d6" if not z.side else f"d6-{z.cx}"
+        own_ys = [k for k in ys if k not in merged_ys]
+        for k in own_ys:
+            if not z.side:
+                lo, hi = -REACH, L + REACH
+            elif z.side == "W":
+                # stop at the shared crossing slide's centre line when an East slide of another height meets it on the same groove
+                lo, hi = -REACH, z.cx * P + (0 if k in shared_ys else T / 2)
+            else:
+                lo, hi = z.c0 * P - (0 if k in shared_ys else T / 2), L + REACH
             low = "low slide" if along == D6 else f"slide cut to {along:.0f} mm"
             crate.add("slide", piece, f"{piece}: {low} along the box in groove y{k}{layer}", (lo, k * P - T / 2, z0), (hi - lo, T, along), groove=f"y{k}")
             short = (h + PLAY if decked else H - z0) - along  # to what stands over it: its deck or the lid
             if along == D6 and short > PLAY:  # a slide cut to its parts is held with them
                 crate.warnings.append(f"Groove y{k}: the stack stops {short:.0f} mm short of the {'deck' if decked else 'lid'}, so nothing holds it down.")
-        if ys and z.side and z.cx != SHORT:
+        if own_ys and z.side and z.cx != SHORT:
             crate.warnings.append(f"{piece} (a {z.cx}-cell short slide) is a proposed piece, not in the catalog.")
         for i in range(z.gx):
             c = z.c0 + i * z.cx

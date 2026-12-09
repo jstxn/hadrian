@@ -1,15 +1,30 @@
 // The sidebars beside the 3D view: how wide the one with the crates is, and folding each away.
 import { $ } from '../dom';
 
+function saved(key: string) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function save(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // storage may be disabled in restricted browser contexts
+  }
+}
+
 // the sidebar beside the crates: drag its edge, or use the arrow keys on it, from 320 to 640 px; kept for next time
 const grip = $('grip'), side = () => $('result').querySelector('.side')!.getBoundingClientRect().width;
 function widen(px: number) {
   const width = Math.round(Math.min(640, Math.max(320, px)));
   $('result').style.setProperty('--side', `${width}px`);
   grip.setAttribute('aria-valuenow', String(width));
-  localStorage.setItem('side', String(width));
+  save('side', String(width));
 }
-if (Number(localStorage.getItem('side'))) widen(Number(localStorage.getItem('side')));
+if (Number(saved('side'))) widen(Number(saved('side')));
 grip.addEventListener('pointerdown', (event) => {
   const from = event.clientX, width = side();
   const move = (each: PointerEvent) => widen(width + each.clientX - from);
@@ -36,8 +51,8 @@ for (const [fold, name] of [['fold-side', 'crates'], ['fold-details', 'specs']] 
     badge.setAttribute('aria-expanded', String(!folded));
     badge.title = `${folded ? 'Show' : 'Hide'} ${name}`;
     badge.setAttribute('aria-label', badge.title);
-    localStorage.setItem(fold, folded ? '1' : '');
+    save(fold, folded ? '1' : '');
   };
-  set(localStorage.getItem(fold) === '1');
+  set(saved(fold) === '1');
   badge.addEventListener('click', () => set(!$('result').classList.contains(fold)));
 }

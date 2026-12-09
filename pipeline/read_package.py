@@ -32,7 +32,8 @@ BOM_COLUMNS = ("parent_part_number", "parent_revision", "parent_description", "i
 PART_TYPE = {"MAKE": "fabricated_part", "BUY": "purchased_part"}
 PAD = 1.0  # a source box is the text's own box plus this margin all round, in points
 MAX_FILE = 50_000_000  # bytes: a package file bigger than this is refused
-MAX_PACKAGE = 200_000_000  # bytes unpacked: a zip that says it holds more is refused before any of it is read
+MAX_PACKAGE = 200_000_000  # bytes unpacked: a zip that holds more is refused
+CHUNK = 65_536
 
 
 def need(found, message):
@@ -45,6 +46,8 @@ def need(found, message):
 def num(text):
     """'50.00' -> 50 and '4.50' -> 4.5, so whole numbers stay whole in the JSON."""
     value = float(text)
+    if not math.isfinite(value):
+        raise ValueError(f"not a finite number: {text!r}")
     return int(value) if value.is_integer() else value
 
 
@@ -97,14 +100,17 @@ def read_step(text):
 
 def read_drawing(data):
     """What the drawing states, each value with the box on the page it was read from."""
-    document = pymupdf.open(stream=data, filetype="pdf")
-    need(len(document) == 1, f"Drawing: it has {len(document)} sheets. Only single-sheet drawings are read.")
-    page = document[0]
-    # a span is one run of text in one font: a line of a note, a table cell, a dimension. x, y = its top-left corner
-    spans = [{"text": s["text"].strip(), "x": s["bbox"][0], "y": s["bbox"][1], "bold": "Bold" in s["font"],
-              "bbox": [round(v, 2) for v in (s["bbox"][0] - PAD, s["bbox"][1] - PAD, s["bbox"][2] + PAD, s["bbox"][3] + PAD)]}
-             for block in page.get_text("dict")["blocks"] for line in block.get("lines", []) for s in line["spans"] if s["text"].strip()]
-    outlines = [item[1] for drawing in page.get_drawings() for item in drawing["items"] if item[0] == "re"]  # drawn rectangles
+    try:
+        with pymupdf.open(stream=data, filetype="pdf") as document:
+            need(len(document) == 1, f"Drawing: it has {len(document)} sheets. Only single-sheet drawings are read.")
+            page = document[0]
+            # a span is one run of text in one font: a line of a note, a table cell, a dimension. x, y = its top-left corner
+            spans = [{"text": s["text"].strip(), "x": s["bbox"][0], "y": s["bbox"][1], "bold": "Bold" in s["font"],
+                      "bbox": [round(v, 2) for v in (s["bbox"][0] - PAD, s["bbox"][1] - PAD, s["bbox"][2] + PAD, s["bbox"][3] + PAD)]}
+                     for block in page.get_text("dict")["blocks"] for line in block.get("lines", []) for s in line["spans"] if s["text"].strip()]
+            outlines = [item[1] for drawing in page.get_drawings() for item in drawing["items"] if item[0] == "re"]  # drawn rectangles
+    except (pymupdf.FileDataError, RuntimeError):
+        raise ValueError("Drawing: we couldn't read this PDF.") from None
 
     def source(*parts):  # the box around one text run, or around several (a table row)
         left, top, right, bottom = zip(*(p["bbox"] for p in parts))
@@ -265,15 +271,29 @@ def read_package(files):
     }
 
 
-def load_zip(path):
-    """A package zip's input files as path -> bytes. Nothing is written to disk."""
+def load_zip(path, max_file=None, max_package=None):
+    """A package zip's input files as path -> bytes. Nothing is written to disk.
+    Streams each member against a running byte cap so spoofed ZipInfo headers cannot blow past the limit."""
+    file_limit = MAX_FILE if max_file is None else max_file
+    package_limit = MAX_PACKAGE if max_package is None else max_package
     with zipfile.ZipFile(path) as package:
         # skip the sample's own answer file, and the junk a Mac adds to a zip
         members = [m for m in package.infolist()
                    if not m.is_dir() and not m.filename.startswith(("expected/", "__MACOSX/")) and not m.filename.endswith(".DS_Store")]
-        need(all(m.file_size <= MAX_FILE for m in members), f"Package: a file is larger than {MAX_FILE // 10**6} MB.")
-        need(sum(m.file_size for m in members) <= MAX_PACKAGE, f"Package: it unpacks to more than {MAX_PACKAGE // 10**6} MB.")
-        return {m.filename: package.read(m) for m in members}
+        need(all(m.file_size <= file_limit for m in members), f"Package: a file is larger than {MAX_FILE // 10**6} MB.")
+        need(sum(m.file_size for m in members) <= package_limit, f"Package: it unpacks to more than {MAX_PACKAGE // 10**6} MB.")
+        out, total = {}, 0
+        for member in members:
+            chunks, size = [], 0
+            with package.open(member) as stream:
+                while chunk := stream.read(min(CHUNK, file_limit - size + 1, package_limit - total + 1)):
+                    size += len(chunk)
+                    total += len(chunk)
+                    need(size <= file_limit, f"Package: a file is larger than {MAX_FILE // 10**6} MB.")
+                    need(total <= package_limit, f"Package: it unpacks to more than {MAX_PACKAGE // 10**6} MB.")
+                    chunks.append(chunk)
+            out[member.filename] = b"".join(chunks)
+        return out
 
 
 if __name__ == "__main__":

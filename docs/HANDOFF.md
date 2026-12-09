@@ -1,11 +1,11 @@
 # Hadrian Shipping Crate Designer — handoff
 
-Status 2026-11-24: research and context, written before any code. Sections 1 to 9 are that
+Status 2026-11-24: research and context, written before any code. Sections 1 to 8 are that
 research, kept as written: the prototype that was built differs from the v1 shape suggested in §6.
 Everything in them was checked against the brief in `docs/brief/` unless marked **unverified**.
 
 Update 2026-12-04: the slotted-grid crate from `docs/notes/notes.md` is prototyped in Blender, in
-`crate-model/`. §10 has the status and how to pick it up.
+`crate-model/`. §9 has the status and how to pick it up.
 
 Update 2026-12-08: the prototype is built. `pipeline/` reads the customer's files and plans the
 crates, and `crate-designer/` is the page. The README at the root says how to run it, and
@@ -215,36 +215,7 @@ and weights, plus one Y-up/millimetre GLB to prove the normalization works.
 12. What do the "new inputs" at the on-site look like: new GLBs, new units or axes, new
     constraints?
 
-## 8. Open decisions and risks for jstxn (settle these before building)
-
-1. **The LLM-log deliverable would leak other work.** Raw Claude Code session logs
-   (`~/.claude/projects/-home-jstxn-Development-temp-hadrian/*.jsonl`) contain the global
-   instructions and memory index. That includes details about unrelated client work and
-   local account information.
-   This was checked by grepping this session's log.
-   - The same folder also holds three unrelated sessions (herdr keybindings).
-   - Options, in order of preference:
-     - (a) run the build under a clean, separate Claude Code config with no global memory, rules
-       or hooks (e.g. a separate `CLAUDE_CONFIG_DIR`; **unverified**: confirm it isolates
-       everything)
-     - (b) use the logs from Hadrian's Bifrost gateway
-     - (c) sanitize the logs before submission (error-prone)
-2. **Global rule conflict.** The global agent rules say never to mention AI use in code, docs or
-   records. This brief requires extensive AI use and requires handing over the logs, and it's
-   graded on how well the tools were used. Decide whether this project gets an exception. A clean
-   config (1a) avoids the clash, because those rules simply wouldn't load.
-3. **Bifrost setup.** You need the gateway URL and the VKH key from Hadrian. Claude Code usually
-   points at Bifrost with `ANTHROPIC_BASE_URL=<gateway>/anthropic`, with the key in
-   `ANTHROPIC_AUTH_TOKEN` or `ANTHROPIC_API_KEY`. Third-party guides disagree on which, so
-   **confirm with Hadrian**.
-4. **Timeline unknown.** The brief is dated 2026-11-01. Has the kickoff happened, and when is the
-   on-site?
-5. **Ownership at the on-site.** There is no AI on the day. Keep the stack small and the engine
-   readable, and write or rework the core engine closely enough to explain any line of it.
-6. **Not a git repo yet.** Run `git init` before the first line of code. The commit history also
-   shows the process.
-
-## 9. Sources
+## 8. Sources
 
 - [Hadrian raises $260M (TechCrunch, Jul 2025)](https://techcrunch.com/2025/07/17/hadrian-raises-260m-to-build-out-automated-factories-for-space-and-defense-parts)
 - [Hadrian — What we build](https://www.hadrian.co/about)
@@ -254,7 +225,7 @@ and weights, plus one Y-up/millimetre GLB to prove the normalization works.
 - [ISPM 15 (Wikipedia)](https://en.wikipedia.org/wiki/ISPM_15)
 - [Bifrost: Claude Code](https://www.getmaxim.ai/bifrost/resources/claude-code) and [Claude Code LLM gateway docs](https://code.claude.com/docs/en/llm-gateway.md)
 
-## 10. Blender prototype of the slotted-grid crate (status 2026-12-04)
+## 9. Blender prototype of the slotted-grid crate (status 2026-12-04)
 
 The crate idea from `docs/notes/notes.md` is drawn in Blender 5.3: a stock box with slotted walls
 on a 4 in pitch, and catalog slides, cradles and blocks that drop into the slots. It is there to
@@ -272,18 +243,17 @@ reports for the same layouts (`pipeline/fixtures/engine-*.json`).
 **Open it and rebuild:**
 
 ```
-~/.local/bin/blender crate-model/grid_crate.blend
-~/.local/bin/blender crate-model/grid_crate.blend --python crate-model/grid_crate.py   # rebuild the main crate
-~/.local/bin/blender crate-model/grid_crate.blend --python crate-model/prototypes.py   # rebuild the four
+blender crate-model/grid_crate.blend
+blender crate-model/grid_crate.blend --python crate-model/grid_crate.py   # rebuild the main crate
+blender crate-model/grid_crate.blend --python crate-model/prototypes.py   # rebuild the four
 ```
 
 Each script deletes and rebuilds only its own collections. Save the file again after a rebuild.
 
-**Checks.** Both passed on 2026-12-04:
+**Check.** Passed on 2026-12-04:
 
 ```
-~/.local/bin/blender -b --factory-startup --python-exit-code 1 --python crate-model/check_prototypes.py
-~/.local/bin/blender -b --factory-startup --python-exit-code 1 --python ~/.cache/agent-proof/hadrian/tools/short_slide_check.py
+blender -b --factory-startup --python-exit-code 1 --python crate-model/check_prototypes.py
 ```
 
 **What's in the scene:**
@@ -328,13 +298,3 @@ Each script deletes and rebuilds only its own collections. Save the file again a
 - A "40 in" box gives 41 in boards against 39 in clear. Not looked at yet.
 - A short slide has to start at a wall, so there is no free-standing pocket.
 - The packing strips have no loose copies, and the loose copies have no text labels.
-
-**Working files outside the project** (`~/.cache/agent-proof/hadrian/`):
-
-- `tools/shot.py` saves a picture of the scene from a given view without moving the viewport.
-- `tools/short_slide_check.py` checks the short slides and the free-end warning.
-- `tools/regress.py` writes a fingerprint of the main crate. Compare it with
-  `tools/crate-before.json` to prove a script change didn't move anything.
-- `tools/exploit_check.py` feeds bad layouts to the engine and prints what it says.
-- `tools/part_profile.py` prints the shaft's radius along its length.
-- `20261204-*/` hold the before/after pictures of each step.

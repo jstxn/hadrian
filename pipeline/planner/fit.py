@@ -61,3 +61,19 @@ def layered(bt, group):
             n -= k
     floor = sum(part["size"]["height"] + PLAY + DECK for part, *_ in zones[:-1])  # one layer is laid out as ever, and check 10 says if it is held
     return zones if len(zones) == 1 or held(floor + zones[-1][0]["size"]["height"]) else None
+
+
+def max_layered(bt, group, part, turn, most):
+    """The most of `part` (at most `most`) that stack onto `group` in box type `bt` (rule 11), or 0 if none fit."""
+    h = part["size"]["height"]
+    if most <= 0 or h > H:
+        return 0
+    top, decked = per_layer(bt, part, turn)
+    on_top = not group or part["mass"] <= min(p["mass"] for p, *_ in group)
+    cap_1 = top if on_top else decked
+    if not cap_1:
+        return 0
+    # held() has a dead zone between BAR and PLAY under the lid, so check every reachable layer ceiling directly (at most ~12)
+    max_layers = 1 if not decked else 2 + max(0, int((H - h) // (h + PLAY + DECK)))
+    counts = sorted({min(most, (m - 1) * decked + cap_1) for m in range(1, max_layers + 1)}, reverse=True)
+    return next((k for k in counts if layered(bt, group + [(part, k, turn)])), 0)

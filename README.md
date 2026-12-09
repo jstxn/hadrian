@@ -47,7 +47,7 @@ cd crate-designer && npm run build && node --test src/crate/steps.test.ts
 |---|---|
 | `pipeline/` | The service (Python, FastAPI). Reads the customer's files, plans the crates, and runs each order as a job. Its README lists the modules. |
 | `crate-designer/` | The page (TypeScript, Vite, three.js): bring your parts, check the details, see your crates, and print a crate plan for the customer and a packing packet for the factory. |
-| `crate-model/` | The crate as a 3D model, built in Blender by Python scripts. The planner's numbers are checked against it. `docs/HANDOFF.md` §10 says how to open and rebuild it. |
+| `crate-model/` | The crate as a 3D model, built in Blender by Python scripts. The planner's numbers are checked against it. `docs/HANDOFF.md` §9 says how to open and rebuild it. |
 | `docs/` | Everything else, listed below. |
 
 ## Docs

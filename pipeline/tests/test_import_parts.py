@@ -1,6 +1,7 @@
 """uv run python -m unittest"""
 import io
 import json
+import struct
 import unittest
 import zipfile
 from pathlib import Path
@@ -71,6 +72,51 @@ class WhatTheFilesSay(unittest.TestCase):
             import_parts.read_files([("big.zip", packed.getvalue())])
         with self.assertRaisesRegex(ValueError, "not a zip"):
             import_parts.read_files([("fake.zip", b"not a zip")])
+
+    def test_spoofed_zip_headers_and_cumulative_multi_zip_size_are_refused(self):
+        packed = io.BytesIO()
+        with zipfile.ZipFile(packed, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("a.step", b"0" * 3000)
+        # lie about uncompressed size in both headers (3000 -> 10): refused as ValueError, never unpacks 3000 bytes
+        spoofed = packed.getvalue().replace(struct.pack("<I", 3000), struct.pack("<I", 10))
+        with mock.patch.object(read_package, "MAX_PACKAGE", 2000), self.assertRaises(ValueError):
+            import_parts.read_files([("spoofed.zip", spoofed)])
+
+        # if a zip stream yields more bytes than its ZipInfo.file_size claims, the streaming cap still stops it
+        tiny = io.BytesIO()
+        with zipfile.ZipFile(tiny, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("a.txt", b"0" * 10)
+        with mock.patch.object(read_package, "MAX_PACKAGE", 2000), \
+             mock.patch.object(zipfile.ZipFile, "open", return_value=io.BytesIO(b"0" * 3000)), \
+             self.assertRaisesRegex(ValueError, "unpacks to more than"):
+            read_package.load_zip(io.BytesIO(tiny.getvalue()))
+
+        small = io.BytesIO()
+        with zipfile.ZipFile(small, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("a.txt", b"0" * 1200)
+        # each zip is under the cap on its own, but together they exceed it
+        with mock.patch.object(read_package, "MAX_PACKAGE", 2000), self.assertRaisesRegex(ValueError, "unpacks to more than"):
+            import_parts.read_files([("one.zip", small.getvalue()), ("two.zip", small.getvalue())])
+
+    def test_corrupt_pdf_in_package_falls_back_to_model_instead_of_crashing(self):
+        pkg = read_package.load_zip(FIXTURES / "cable-guide-fixture.zip")
+        step = next((Path(k).name, v) for k, v in pkg.items() if k.endswith(".step"))
+        bom = next((Path(k).name, v) for k, v in pkg.items() if k.endswith(".csv"))
+        out = import_parts.read_files([("broken.pdf", b"%PDF-1.4\nnot-really-a-pdf"), step, bom])
+        self.assertEqual([p["partNumber"] for p in out["parts"]], ["CG-101"])
+        self.assertTrue(any("couldn't read this PDF" in note for note in out["parts"][0]["notes"]))
+        self.assertEqual({s["name"] for s in out["skipped"]}, {"broken.pdf", bom[0]})
+
+    def test_parts_json_rejects_booleans_and_non_finite_numbers(self):
+        bool_json = json.dumps({"parts": [{"id": "P-1", "mass_kg": True, "dimensions_mm": [True, 10, 20]}]}).encode()
+        out = import_parts.read_files([("parts.json", bool_json)])
+        self.assertEqual((out["parts"][0]["mass"], out["parts"][0]["size"]), (None, None))
+
+        for bad in (b'{"parts": [{"id": "P-1", "mass_kg": Infinity}]}', b'{"parts": [{"id": "P-1", "mass_kg": NaN}]}'):
+            with self.subTest(bad=bad):
+                out = import_parts.read_files([("parts.json", bad)])
+                self.assertEqual(out["parts"], [])
+                self.assertEqual([s["name"] for s in out["skipped"]], ["parts.json"])
 
 
 if __name__ == "__main__":
