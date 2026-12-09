@@ -1,6 +1,6 @@
 # Hadrian shipping crate designer
 
-A prototype for the Hadrian FDE take-home. A customer drops in their part files, checks what was read, and gets a
+A prototype for the Hadrian. A customer drops in their part files, checks what was read, and gets a
 plan for the crates to ship them in. Every crate is a stock box with grooves every 4 in, and boards, cradles and
 wedges slide into those grooves to hold the parts.
 
