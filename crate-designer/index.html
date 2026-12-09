@@ -95,6 +95,7 @@
           <div id="toprint"><!-- the picked plan to print: for the customer, and for the packing floor when it has crates -->
             <button type="button" data-go="customer">Customer plan</button>
             <button type="button" id="tofactory" data-go="factory">Factory packet</button>
+            <button type="button" id="tojson" aria-haspopup="dialog">JSON</button>
           </div>
           <div id="checks" hidden></div>
           <section id="plans" hidden></section>
@@ -137,6 +138,19 @@
         <div id="factory-doc"></div>
       </section>
     </main>
+    <dialog id="json" aria-labelledby="json-title"><!-- the open order's plan as JSON, for another system (plan-json.ts) -->
+      <header>
+        <h2 id="json-title">Plan JSON</h2>
+        <small>The plan as the service sends it: <code>docs/schema/plan.schema.json</code> declares it, <code>GET /api/jobs/&lt;id&gt;</code> returns it as <code>result</code>.</small>
+      </header>
+      <textarea id="json-text" spellcheck="false" aria-label="Plan JSON"></textarea>
+      <footer>
+        <span id="json-said" role="status"></span>
+        <button type="button" id="json-copy" class="primary">Copy</button>
+        <button type="button" id="json-download">Download</button>
+        <button type="button" id="json-close">Close</button>
+      </footer>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
