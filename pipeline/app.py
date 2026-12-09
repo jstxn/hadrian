@@ -5,7 +5,8 @@
 The form can be filled from the customer's own files (import_parts.py). It posts an order: what the planner needs from
 a customer's submission (fixtures/cable-guide-submission.json is a whole one), that is each part's size, mass and, for
 a round part, its body diameter, and how many of each. schema.py declares the order and everything sent back, and
-fixtures/sample-orders.json has six orders. Nothing is stored: the jobs live in this process.
+fixtures/sample-orders.json has twenty-one orders, each titled by what it shows, and a new service lists each one as sent. Nothing is stored: the jobs
+live in this process.
 """
 import itertools
 import json
@@ -20,7 +21,9 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, UploadFile
 
 import import_parts
-import planner
+from planner.checks import evaluate, order_checks
+from planner.ranking import rank, stopped
+from planner.strategies import candidates
 from read_package import MAX_FILE
 from schema import Imported, Job, JobBrief, Order, Sample
 
@@ -51,20 +54,21 @@ def work(*task):
             return POOL.submit(*task)
 
 
-def start(order: Order) -> dict:
-    """Take one order in as a job. Its candidate strategies go to the workers, and the job fills in as they come back."""
+def start(order: Order, name: str | None = None) -> dict:
+    """Take one order in as a job. Its candidate strategies go to the workers, and the job fills in as they come back.
+    name: a sample order's title, what it shows; a customer's order has none."""
     data = order.model_dump(by_alias=True)
-    job = {"id": f"JOB-{next(NUMBERS):04d}", "submittedAt": datetime.now(UTC).isoformat(timespec="seconds"),
+    job = {"id": f"JOB-{next(NUMBERS):04d}", "name": name, "submittedAt": datetime.now(UTC).isoformat(timespec="seconds"),
            "status": "running", "order": data, "tried": 0, "total": 0, "error": None, "result": None}
-    checks, stop = planner.order_checks(data)
-    todo = [] if stop else planner.candidates(data)
+    checks, stop = order_checks(data)
+    todo = [] if stop else candidates(data)
     results = [None] * len(todo)  # kept in candidate order, so that equal plans rank the same way every run
     job["total"] = len(todo)
 
     def finish():
         try:
             if not job["error"]:
-                job["result"] = planner.stopped(checks, stop) if stop else planner.rank(data, checks, results)
+                job["result"] = stopped(checks, stop) if stop else rank(data, checks, results)
         except Exception as error:  # noqa: BLE001 - a job must end, whatever went wrong in it
             job["error"] = f"{type(error).__name__}: {error}"
         job["status"] = "failed" if job["error"] else "done"
@@ -89,19 +93,25 @@ def start(order: Order) -> dict:
         if not todo:
             finish()
     for i, candidate in enumerate(todo):
-        work(planner.evaluate, data, candidate).add_done_callback(lambda future, i=i: done(i, future))
+        work(evaluate, data, candidate).add_done_callback(lambda future, i=i: done(i, future))
     return job
 
 
 def brief(job):
     """A job as one row of the list: without its order and its result."""
     title = ", ".join(f"{line['quantity']} × {line['partNumber']}" for line in job["order"]["lines"])
-    return {**{key: job[key] for key in ("id", "submittedAt", "status", "tried", "total", "error")},
-            "title": title, "summary": job["result"] and job["result"]["summary"]}
+    best = job["result"]["strategies"][0] if job["result"] and job["result"]["strategies"] else None
+    return {**{key: job[key] for key in ("id", "name", "submittedAt", "status", "tried", "total", "error")},
+            "title": title, "summary": job["result"] and job["result"]["summary"], "outcome": job["result"] and job["result"]["outcome"],
+            "how": best and best["how"], "netKg": best and best["netKg"], "crates": best["boxes"] if best else [],
+            "flagged": [c for c in best["checks"] if c["result"] in ("flag", "fail")] if best else []}
 
 
 @asynccontextmanager
 async def lifespan(_app):
+    # shortcut: every start lists the sample orders as sent, so the Orders page has something to show; drop it once orders are stored
+    for sample in reversed(SAMPLES):  # the newest is listed first: this way the list reads in the file's order
+        start(Order.model_validate(sample["order"]), sample["name"])
     yield
     POOL.shutdown(cancel_futures=True)
 

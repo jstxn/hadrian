@@ -8,10 +8,10 @@ from unittest import mock
 
 import import_parts
 import read_package
+from tests import FIXTURES
 
-HERE = Path(__file__).parent
-SAMPLES = HERE.parent / "docs" / "brief" / "Sample Parts"
-load = lambda *paths: [(path.name, path.read_bytes()) for path in paths]  # noqa: E731
+SAMPLES = Path(__file__).parents[2] / "docs" / "brief" / "Sample Parts"
+load = lambda *paths: [(path.name, path.read_bytes()) for path in paths]
 
 
 def glb(doc):
@@ -22,10 +22,11 @@ def glb(doc):
 
 class WhatTheFilesSay(unittest.TestCase):
     def test_a_package_zip_gives_the_made_part_and_leaves_mass_for_the_customer(self):
-        out = import_parts.read_files(load(HERE / "fixtures" / "cable-guide-fixture.zip"))
+        out = import_parts.read_files(load(FIXTURES / "cable-guide-fixture.zip"))
         [plate] = out["parts"]
         self.assertEqual((plate["partNumber"], plate["size"], plate["mass"]), ("CG-101", {"length": 100, "width": 50, "height": 4}, None))
         self.assertEqual(plate["from"], {"partNumber": "parts list", "size": "drawing"})
+        self.assertEqual(plate["material"], "6061-T6 aluminum")  # under GENERAL REQUIREMENTS on the drawing
         self.assertEqual(plate["notes"], [])
         self.assertEqual([s["name"].split()[0] for s in out["skipped"]], ["CG-100", "CG-901"])  # on the list, no model: not packed
 
@@ -36,6 +37,7 @@ class WhatTheFilesSay(unittest.TestCase):
         self.assertEqual(got, {"PART-001": ([360.0, 220.0, 258.0], 21.5, None, []),      # the parts file and the meshes agree: no notes
                                "PART-002": ([1530.0, 172.0, 172.0], 27.0, 88.0, []),
                                "PART-003": ([435.0, 445.0, 254.0], 11.8, None, [])})
+        self.assertEqual({p["partNumber"]: p["material"] for p in out["parts"]}, {"PART-001": "4140 steel", "PART-002": "4140 steel", "PART-003": "6061-T6 aluminum"})
 
     def test_a_model_on_its_own_gives_a_size_to_check_and_no_mass(self):
         [bracket] = import_parts.read_files(load(SAMPLES / "PART-001-machined-steel-bracket.glb"))["parts"]
@@ -57,7 +59,7 @@ class WhatTheFilesSay(unittest.TestCase):
 
     def test_what_cannot_be_read_is_named_not_dropped(self):
         out = import_parts.read_files([("notes.txt", b"hello"), ("broken.glb", b"glTF"), ("other.json", b'{"a": 1}'),
-                                       *load(HERE / "fixtures" / "cable-guide-submission.json")])
+                                       *load(FIXTURES / "cable-guide-submission.json")])
         self.assertEqual(out["parts"], [])
         self.assertEqual({s["name"] for s in out["skipped"]}, {"notes.txt", "broken.glb", "other.json", "cable-guide-submission.json"})
 

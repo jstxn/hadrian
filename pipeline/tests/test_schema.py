@@ -1,19 +1,17 @@
 """uv run python -m unittest"""
 import json
 import unittest
-from pathlib import Path
 
 import planner
 import schema
-
-SAMPLES = json.loads((Path(__file__).parent / "fixtures" / "sample-orders.json").read_text())
+from tests import SAMPLES
 
 
 class TheDocuments(unittest.TestCase):
     def test_every_sample_order_and_its_plan_have_the_declared_shape(self):
-        stopped = json.loads(json.dumps(SAMPLES[0]["order"]))
+        stopped = json.loads(json.dumps(next(iter(SAMPLES.values()))))
         stopped["parts"][0]["mass"] = None  # stops at check 5: a plan with no strategies
-        for name, order in [(sample["name"], sample["order"]) for sample in SAMPLES] + [("no mass", stopped)]:
+        for name, order in [*SAMPLES.items(), ("no mass", stopped)]:
             with self.subTest(name):
                 schema.Order.model_validate(order)
                 plan = planner.plan(order)

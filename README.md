@@ -4,7 +4,7 @@ A prototype for the Hadrian FDE take-home. A customer drops in their part files,
 plan for the crates to ship them in. Every crate is a stock box with grooves every 4 in, and boards, cradles and
 wedges slide into those grooves to hold the parts.
 
-![The crates screen for the sample order: two crates, 142.1 kg of parts](docs/screenshots/3-your-crates.png)
+![The sample order: both crates side by side in 3D, the picked one ringed, beside its sizes and the packing pieces that go in it](docs/screenshots/3-your-crates.png)
 
 ## Run it
 
@@ -21,7 +21,7 @@ Open http://localhost:5173/ and drop in everything in `docs/brief/Sample Parts/`
 
 ```
 cd pipeline && uv run python -m unittest
-cd crate-designer && npm run build
+cd crate-designer && npm run build && node --test src/crate/steps.test.ts
 ```
 
 ## What's where
@@ -29,7 +29,7 @@ cd crate-designer && npm run build
 | Folder | What it is |
 |---|---|
 | `pipeline/` | The service (Python, FastAPI). Reads the customer's files, plans the crates, and runs each order as a job. Its README lists the modules. |
-| `crate-designer/` | The page (TypeScript, Vite, three.js): bring your parts, check the details, see your crates. |
+| `crate-designer/` | The page (TypeScript, Vite, three.js): bring your parts, check the details, see your crates, and print a crate plan for the customer and a packing packet for the factory. |
 | `crate-model/` | The crate as a 3D model, built in Blender by Python scripts. The planner's numbers are checked against it. `docs/HANDOFF.md` §10 says how to open and rebuild it. |
 | `docs/` | Everything else, listed below. |
 
@@ -38,8 +38,9 @@ cd crate-designer && npm run build
 | Path | What it is |
 |---|---|
 | `docs/process-pipeline/` | How it works, in four sheets: the whole flow, reading the input, planning the crates, laying out a crate. Start here. |
-| `docs/schema/` | The order the service takes and the plan it gives back, as JSON Schema. `pipeline/schema.py` writes them, and a test fails when they fall behind it. |
-| `docs/screenshots/` | The app with the sample order, from bringing the parts in to the printed packing plan, plus the carton answer for a small order. |
+| `docs/schema/` | The order the service takes and the plan it gives back, as JSON Schema. `pipeline/schema.py` writes them, and a test fails when they fall behind it. The page's types are generated from them on every build. |
+| `docs/screenshots/` | The app with the sample order, from bringing the parts in to the customer's crate plan and the factory's packing packet, plus the carton answer for a small order and the Orders page. |
+| `docs/planner-inputs.md` | Every value the packing rules run on: what the order gives and what is fixed, with where each fixed value comes from. |
 | `docs/HANDOFF.md` | Research from before the build (the brief, the sample parts, crate basics, open questions) and the crate model's status. |
 | `docs/brief/` | The assignment as given: the brief and the sample parts. |
 | `docs/notes/` | My first notes on the slotted-grid idea. |
@@ -47,5 +48,9 @@ cd crate-designer && npm run build
 ## Known limits
 
 - The box weight limits (30, 50, 200 and 250 kg) are placeholders. Nothing has been load-tested.
-- Weights are the parts only. The crate, boards and packing aren't weighed.
-- Nothing is stored. Jobs live in the service's memory and are gone when it restarts.
+- The priority list's weights and its 1-to-5 steps (`PRIORITIES` in `pipeline/planner/ranking.py`) are a first guess. They
+  should come from Hadrian's freight, labour and damage costs.
+- The planner weighs the parts only. The page estimates what the box and its packing weigh from `crate-designer/src/crate/materials.ts`, and nothing is checked against that.
+- Layers rest on a deck carried by the slides below it, so a layer with a deck on it keeps a cell clear of each end wall.
+  A cleat on the wall would win that cell back (eight flanges would fit two B16s instead of two B24s); it isn't built.
+- Nothing is stored. Jobs live in the service's memory and are gone when it restarts; it starts again with the sample orders listed.

@@ -4,89 +4,137 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Crate planner</title>
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B2C57'/%3E%3Cpath transform='translate(8.33 7) scale(.638)' fill='white' d='M18.2633 0H24.0369V28.2001H18.2633V16.2209H5.77359V28.2001H0V0H5.77359V11.2329H18.2633V0Z'/%3E%3C/svg%3E" /><!-- Hadrian's H, as in the sidebar -->
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <header>
-      <h1>Crate planner</h1>
-      <nav id="steps" aria-label="Steps">
-        <button type="button" data-go="bring"><b>1</b><span>Bring your parts</span></button>
-        <button type="button" data-go="check"><b>2</b><span>Check the details</span></button>
-        <button type="button" data-go="crates"><b>3</b><span>Your crates</span></button>
-      </nav>
-    </header>
-    <!-- One screen shows at a time: data-on names the screens an element belongs to (see go() in main.ts). -->
+    <nav id="rail" aria-label="Pages">
+      <h1 title="Hadrian crate planner">
+        <!-- Hadrian's mark: the H of its wordmark, as on hadrian.co -->
+        <svg viewBox="0 0 24.04 28.2" aria-hidden="true"><path d="M18.2633 4.20833e-07H24.0369V28.2001H18.2633V16.2209H5.77359V28.2001H3.78244e-05V4.20833e-07H5.77359V11.2329H18.2633V4.20833e-07Z" /></svg>
+        <span class="hidden">Hadrian crate planner</span>
+      </h1>
+      <a href="#/new" data-page="new">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M12 8v8M8 12h8" /></svg>
+        New
+      </a>
+      <a href="#/orders" data-page="orders">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13" /><circle cx="4" cy="6" r="1" /><circle cx="4" cy="12" r="1" /><circle cx="4" cy="18" r="1" /></svg>
+        Orders
+      </a>
+    </nav>
+    <!-- One screen shows at a time: data-on names the screens an element belongs to, and the address says which (see route() in main.ts). -->
     <main tabindex="-1">
       <ul id="errors" role="alert"></ul>
+      <div id="wait" role="status" hidden></div><!-- over the page while an order is on its way (order.ts) -->
       <form id="form" data-on="bring check" novalidate aria-label="Order">
-        <div class="aside">
-          <div data-on="bring">
-            <p class="kicker">Step 1 of 3</p>
-            <p class="numeral" aria-hidden="true">1</p>
-            <h2>Bring your parts</h2>
-            <p class="lead">Drop in what you have: drawings, models or a parts list. We read the sizes and weights so you don’t have to type them.</p>
+        <!-- Step 1: what to do on the left, with the sample orders opened in place; on the right what comes of it, the first sample's best plan as the planner drew it (samples.ts). -->
+        <div class="bring" data-on="bring">
+          <div class="intro">
+            <p class="kicker">Step 1 of 3 · Bring your parts</p>
+            <h2>Bring your parts.<br />Get crates that fit.</h2>
+            <p class="lead">Drop in drawings, models or a parts list. We read the sizes and weights, plan the stock crates and the packing pieces, and give you a crate plan to print, with a packet for the packing floor.</p>
+            <label id="drop">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></svg>
+              <span><strong>Drop a zip or your part files here</strong> <small>or <u>choose files</u> · PDF, STEP, GLB, CSV or JSON</small></span>
+              <input id="files" class="hidden" type="file" multiple accept=".zip,.pdf,.step,.stp,.glb,.csv,.json" />
+            </label>
+            <div class="row">
+              <button type="button" data-go="check">No files? Type your parts in</button>
+              <span class="dim">or <button type="button" class="link" id="tosamples" aria-expanded="false" aria-controls="samples">open a sample order</button></span>
+            </div>
+            <div id="reading" aria-live="polite"></div>
+            <ul id="samples" aria-label="Sample orders, each titled by what it shows" hidden></ul>
+            <ol class="steps">
+              <li aria-current="step"><b>1 · Bring</b>Your files, or type the parts in</li>
+              <li><b>2 · Check</b>Fill in what is marked yellow, and how many</li>
+              <li><b>3 · Crates</b>Plans ranked by score, in 3D, with a plan to print</li>
+            </ol>
           </div>
-          <div data-on="check" hidden>
-            <p class="kicker">Step 2 of 3</p>
-            <p class="numeral" aria-hidden="true">2</p>
-            <h2>Check the details</h2>
-            <p class="lead">Fill in anything marked in yellow, and say how many of each part you are shipping.</p>
-          </div>
-          <p id="imported" aria-live="polite"></p>
-          <ul id="unused"></ul>
+          <figure id="hero"></figure>
         </div>
-        <div data-on="bring">
-          <label id="drop">
-            <span><strong>Drop a zip or your part files here</strong>, or <u>choose files</u></span>
-            <small>Drawings (PDF), models (STEP or GLB), a parts list (CSV) or a parts file (JSON).</small>
-            <input id="files" class="hidden" type="file" multiple accept=".zip,.pdf,.step,.stp,.glb,.csv,.json" />
-          </label>
-          <div class="row">
-            <button type="button" data-go="check">No files? Type your parts in</button>
-            <select id="presets" aria-label="Load a sample order"><option value="">Load a sample…</option></select>
+        <!-- Step 2: every part in one table, drawn from above at one scale; what is still missing is counted at the top and named at the foot (form.ts). -->
+        <div class="review" data-on="check" hidden>
+          <div class="top">
+            <div>
+              <p class="kicker">Step 2 of 3</p>
+              <h2>Check the details</h2>
+              <p class="lead"><span id="imported" aria-live="polite"></span>Fill in anything marked yellow, and say how many of each part you are shipping.</p>
+              <ul id="unused"></ul>
+            </div>
+            <p id="progress"></p>
           </div>
-        </div>
-        <div data-on="check" hidden>
+          <div class="heads" aria-hidden="true"><span>From above, to scale</span><span>Part</span><span>L × W × H, mm</span><span>Kg each</span><span>Round Ø</span><span>How many</span></div>
           <div id="lines"></div>
           <div class="row">
             <button type="button" id="add">Add a part</button>
             <label class="cap">Max kg per crate <input id="cap" data-loc="shipping.maxBoxMass" inputmode="decimal" placeholder="optional" /></label>
+            <small class="squares">1 square = 4 in (102 mm)</small>
           </div>
-          <div class="row end">
+          <div class="foot">
+            <p id="still"></p>
             <button type="button" data-go="bring">Back</button>
             <button type="submit" class="primary">See my crates</button>
           </div>
         </div>
-        <details id="history" hidden></details>
       </form>
+      <section id="orders" data-on="orders" aria-labelledby="orders-title" hidden>
+        <h2 id="orders-title">Orders</h2>
+        <p class="lead">Every order the planner still holds, newest first. It keeps the last 50 until it restarts, and starts again with the sample orders.</p>
+        <ol id="runs"></ol>
+      </section>
+      <!-- the crates of the plan in a list, the open one in 3D beside it, and that crate in figures at the right -->
       <section id="result" data-on="crates" aria-label="Your crates" hidden>
-        <div class="answer">
+        <div class="side" id="side">
           <div>
             <p class="kicker" id="rank"></p>
             <p id="headline"></p>
-            <p id="status" aria-live="polite"></p>
+            <p id="status"></p>
           </div>
+          <div id="boxes" role="group" aria-label="Crates in this plan"></div>
+          <div id="toprint"><!-- the picked plan to print: for the customer, and for the packing floor when it has crates -->
+            <button type="button" data-go="customer">Customer plan</button>
+            <button type="button" id="tofactory" data-go="factory">Factory packet</button>
+          </div>
+          <div id="checks" hidden></div>
+          <section id="plans" hidden></section>
           <div id="ordered"></div>
         </div>
-        <div id="boxes" role="group" aria-label="Crates in this plan"></div>
-        <button type="button" id="tosheet" data-go="sheet">Packing plan to print</button>
-        <details id="checks" hidden></details>
-        <details id="plans" hidden></details>
-      </section>
-      <section id="crate" data-on="crate" aria-label="One crate in 3D" hidden>
-        <div id="canvas"></div>
-        <button type="button" data-go="crates">← All crates</button>
-        <p id="hover"></p>
-        <div id="details"></div>
-        <div id="switch" role="group" aria-label="Crates in this plan"></div>
-      </section>
-      <section id="sheet" data-on="sheet" aria-label="Packing plan" hidden>
-        <div class="row noprint">
-          <button type="button" data-go="crates">← All crates</button>
-          <button type="button" class="primary" id="print">Print or save as PDF</button>
+        <div id="grip" role="separator" aria-orientation="vertical" aria-label="Sidebar width" aria-valuemin="320" aria-valuemax="640" tabindex="0"></div>
+        <div id="crate" aria-label="The open crate in 3D">
+          <div id="canvas"></div>
+          <p id="hover">Drag to turn · scroll to zoom · point at a piece to see what it is</p>
+          <div id="tip" aria-hidden="true" hidden></div><!-- what the pointer is on; the same figures are in the sidebar for everyone -->
+          <p id="scale">1 square = 1 cell = 4 in (102 mm)</p>
+          <p id="pressures" hidden>Pressure <span>1</span><i aria-hidden="true"></i><span class="hidden"> to </span><span>100 kPa</span></p><!-- the glow of "View pressure points", as glow() colours it -->
+          <div id="looks">
+            <button type="button" id="bare" class="icon" aria-pressed="false" aria-label="Hide box" title="Hide box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.73 5.08a10.74 10.74 0 0 1 11.2 6.57 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-1.44 2.49" /><path d="M14.08 14.16a3 3 0 0 1-4.24-4.24" /><path d="M17.48 17.5a10.75 10.75 0 0 1-15.42-5.15 1 1 0 0 1 0-.7 10.75 10.75 0 0 1 4.45-5.14" /><path d="m2 2 20 20" /></svg>
+            </button>
+            <button type="button" id="press" class="icon" aria-pressed="false" aria-label="View pressure points" title="View pressure points">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" /><path d="M7 21h10" /><path d="M12 3v18" /><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" /></svg>
+            </button>
+            <button type="button" id="explode" aria-pressed="false" hidden>View layers</button>
+          </div>
         </div>
-        <div id="paper"></div>
+        <div id="details" aria-label="The open crate in figures"></div>
+        <button type="button" class="fold" id="fold-side" aria-controls="side" aria-expanded="true">Crates<span aria-hidden="true"></span></button>
+        <button type="button" class="fold" id="fold-details" aria-controls="details" aria-expanded="true"><span aria-hidden="true"></span>Specs</button>
+      </section>
+      <!-- the picked plan as Letter sheets to print: one for the customer (customer.ts), and for the packing floor a cover and a sheet per crate (factory.ts) -->
+      <section id="customer" data-on="customer" aria-label="Crate plan for the customer" hidden>
+        <div class="row noprint">
+          <button type="button" data-go="crates">← Your crates</button>
+          <button type="button" class="primary" data-print>Print or save as PDF</button>
+        </div>
+        <div id="customer-doc"></div>
+      </section>
+      <section id="factory" data-on="factory" aria-label="Packing packet for the factory" hidden>
+        <div class="row noprint">
+          <button type="button" data-go="crates">← Your crates</button>
+          <button type="button" class="primary" data-print>Print or save as PDF</button>
+        </div>
+        <div id="factory-doc"></div>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>

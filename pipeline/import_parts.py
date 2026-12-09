@@ -99,9 +99,9 @@ def parts_file(data):
     return doc if isinstance(listed, list) and listed and all(isinstance(p, dict) and p.get("id") for p in listed) else None
 
 
-def row(number, description="", size=None, mass=None, body=None, source=()):
+def row(number, description="", size=None, mass=None, body=None, source=(), material=""):
     """One part for the form. source says where each value was read: {"partNumber": ..., "size": ..., "mass": ..., "bodyDiameter": ...}."""
-    return {"partNumber": str(number), "description": description or "",
+    return {"partNumber": str(number), "description": description or "", "material": material if isinstance(material, str) else "",
             "size": size and dict(zip(("length", "width", "height"), (round(v, 1) for v in size))),
             "mass": mass, "bodyDiameter": body and round(body, 1),
             "from": {field: where for field, where in dict(source).items() if where}, "notes": []}
@@ -143,7 +143,7 @@ def read_files(files):
             listed.add(p.get("model"))
             entry = row(p["id"], p.get("name"), dims or (model and measured(model)), mass, model and model["body"] and model["body"] * scale,
                         {"partNumber": "parts file", "size": "parts file" if dims else model and "model", "mass": mass and "parts file",
-                         "bodyDiameter": model and model["body"] and "model"})
+                         "bodyDiameter": model and model["body"] and "model"}, p.get("material"))
             if dims and model and any(abs(a - b) > 1 for a, b in zip(sorted(dims), sorted(measured(model)))):
                 entry["notes"].append("The parts file says {} mm and the model measures {} mm: check the size.".format(
                     " × ".join(f"{v:g}" for v in dims), " × ".join(f"{v:.1f}" for v in measured(model))))
@@ -173,7 +173,7 @@ def read_files(files):
                     continue
                 dims = part["geometry"]["dimensions"]
                 entry = row(part["partNumber"], part["description"], [dims[side]["value"] * TO_MM.get(unit, 1) for side in ("length", "width", "thickness")],
-                            source={"partNumber": "parts list", "size": "drawing"})
+                            source={"partNumber": "parts list", "size": "drawing"}, material=part.get("material", {}).get("value"))
                 entry["notes"] += doc["issues"] + ([] if unit in TO_MM else [f"The drawing's sizes are in {unit}: check them."])
                 parts.append(entry)
             drawings = steps = lists = []

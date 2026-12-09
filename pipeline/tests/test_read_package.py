@@ -2,11 +2,11 @@
 import json
 import unittest
 import zipfile
-from pathlib import Path
 
 from read_package import load_zip, read_package
+from tests import FIXTURES
 
-SAMPLE = Path(__file__).parent / "fixtures" / "cable-guide-fixture.zip"
+SAMPLE = FIXTURES / "cable-guide-fixture.zip"
 BOM, MODEL = "input/CG-100_rev-A_bom.csv", "input/CG-101_rev-A.step"
 
 

@@ -4,15 +4,13 @@ import json
 import os
 import time
 import unittest
-from pathlib import Path
 from unittest import mock
 
 from fastapi import HTTPException, UploadFile
 from pydantic import ValidationError
 
 import app
-
-SAMPLES = {sample["name"]: sample["order"] for sample in json.loads((Path(__file__).parent / "fixtures" / "sample-orders.json").read_text())}
+from tests import FIXTURES, SAMPLES
 
 
 def changed(order, path, value):
@@ -27,7 +25,7 @@ def changed(order, path, value):
 
 class TheDoor(unittest.TestCase):
     def test_an_incomplete_submission_is_sent_back_naming_the_field(self):
-        bracket, mixed = SAMPLES["1 bracket"], SAMPLES["Mixed: 2 shafts, 2 housings, 3 brackets"]
+        bracket, mixed = SAMPLES["One part, turned a quarter turn to fit a B16"], SAMPLES["Two part types zoned in one box"]
         cases = [  # the order, where the bad value is, the bad value, and where the error must point
             (bracket, ("lines", 0, "quantity"), 0, ("lines", 0, "quantity")),
             (bracket, ("lines", 0, "quantity"), 2.5, ("lines", 0, "quantity")),
@@ -54,7 +52,7 @@ class TheDoor(unittest.TestCase):
                 self.assertEqual([error["loc"] for error in refused.exception.errors()], [where])
 
     def test_a_part_without_a_mass_is_let_in_so_that_check_5_can_ask_for_it(self):
-        self.assertIsNone(app.Order.model_validate(changed(SAMPLES["1 bracket"], ("parts", 0, "mass"), None)).parts[0].mass)
+        self.assertIsNone(app.Order.model_validate(changed(SAMPLES["One part, turned a quarter turn to fit a B16"], ("parts", 0, "mass"), None)).parts[0].mass)
 
 
 class TheCustomersFiles(unittest.TestCase):
@@ -62,7 +60,7 @@ class TheCustomersFiles(unittest.TestCase):
         return app.bring([UploadFile(io.BytesIO(data), filename=name) for name, data in files])
 
     def test_files_become_rows_and_too_much_or_unreadable_is_refused_in_plain_words(self):
-        package = (Path(__file__).parent / "fixtures" / "cable-guide-fixture.zip").read_bytes()
+        package = (FIXTURES / "cable-guide-fixture.zip").read_bytes()
         self.assertEqual([part["partNumber"] for part in self.upload(("package.zip", package))["parts"]], ["CG-101"])
         for files, status in [([("broken.zip", b"not a zip")], 400), ([], 400)]:
             with self.subTest(files=files), self.assertRaises(HTTPException) as refused:
@@ -82,16 +80,18 @@ class Jobs(unittest.TestCase):
         return job
 
     def test_the_workers_try_every_candidate_and_the_job_ends_with_ranked_strategies(self):
-        job = self.run_job(SAMPLES["Mixed: 2 shafts, 2 housings, 3 brackets"])
-        self.assertEqual((job["status"], job["error"], job["tried"], job["total"]), ("done", None, 30, 30))
+        job = self.run_job(SAMPLES["Two part types zoned in one box"])
+        self.assertEqual((job["status"], job["error"], job["tried"], job["total"]), ("done", None, 90, 90))  # 3 groupings x 5 box choices x 3 turns x centred or not
         self.assertEqual(job["result"]["strategies"][0]["name"], "1 × B64 + 1 × B40")
         self.assertEqual(app.job(job["id"])["result"], job["result"])
-        self.assertEqual(app.jobs()[0], {"id": job["id"], "submittedAt": job["submittedAt"], "status": "done", "tried": 30, "total": 30, "error": None,
+        self.assertEqual(app.jobs()[0], {"id": job["id"], "name": None, "submittedAt": job["submittedAt"], "status": "done", "tried": 90, "total": 90, "error": None,
                                          "title": "2 × PART-002, 2 × PART-003, 3 × PART-001",
-                                         "summary": "1 × B64 + 1 × B40: two part types zoned in one box."})
+                                         "summary": "1 × B64 + 1 × B40: two part types zoned in one box.",
+                                         "outcome": "crates", "how": "Two part types zoned in one box", "netKg": 142.1,
+                                         "crates": job["result"]["strategies"][0]["boxes"], "flagged": []})
 
     def test_only_the_newest_finished_jobs_are_kept(self):
-        stopped = changed(SAMPLES["1 bracket"], ("parts", 0, "mass"), None)  # ends at check 5, so each job is done at once
+        stopped = changed(SAMPLES["One part, turned a quarter turn to fit a B16"], ("parts", 0, "mass"), None)  # ends at check 5, so each job is done at once
         with mock.patch.object(app, "JOBS", {}), mock.patch.object(app, "KEEP_JOBS", 5):
             ids = [self.run_job(stopped)["id"] for _ in range(4)]
             self.assertEqual(list(app.JOBS), ids)  # under the limit, nothing goes
@@ -100,11 +100,11 @@ class Jobs(unittest.TestCase):
 
     def test_a_worker_that_dies_doesnt_stop_the_next_order(self):
         self.assertIsNotNone(app.work(os._exit, 1).exception(timeout=30))  # its worker is gone, and the pool with it
-        job = self.run_job(SAMPLES["1 bracket"])
+        job = self.run_job(SAMPLES["One part, turned a quarter turn to fit a B16"])
         self.assertEqual((job["status"], job["error"], job["tried"]), ("done", None, job["total"]))
 
     def test_an_order_stopped_by_a_check_ends_without_reaching_the_workers(self):
-        job = self.run_job(changed(SAMPLES["1 bracket"], ("parts", 0, "mass"), None))
+        job = self.run_job(changed(SAMPLES["One part, turned a quarter turn to fit a B16"], ("parts", 0, "mass"), None))
         self.assertEqual((job["status"], job["total"], job["result"]["outcome"]), ("done", 0, "ask_customer"))
 
 

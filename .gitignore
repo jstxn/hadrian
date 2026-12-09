@@ -1,3 +1,4 @@
 .agentdir/
 .DS_Store
 __MACOSX/
+.playwright-cli/

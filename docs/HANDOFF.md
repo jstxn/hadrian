@@ -259,7 +259,7 @@ and weights, plus one Y-up/millimetre GLB to prove the normalization works.
 The crate idea from `docs/notes/notes.md` is drawn in Blender 5.3: a stock box with slotted walls
 on a 4 in pitch, and catalog slides, cradles and blocks that drop into the slots. It is there to
 test the joints and the layout rules. The page doesn't run it: its counting rules were carried
-over into `pipeline/planner.py`, and the planner's tests check them against what this model
+over into `pipeline/planner/`, and the planner's tests check them against what this model
 reports for the same layouts (`pipeline/fixtures/engine-*.json`).
 
 | File | What it is |

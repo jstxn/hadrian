@@ -4,11 +4,9 @@
       "additionalProperties": false,
       "properties": {
         "box": {
-          "title": "Box",
           "type": "integer"
         },
         "count": {
-          "title": "Count",
           "type": "integer"
         },
         "boxType": {
@@ -18,105 +16,72 @@
             "B40",
             "B64"
           ],
-          "title": "Boxtype",
           "type": "string"
         },
         "cells": {
+          "items": {
+            "type": "integer"
+          },
           "maxItems": 2,
           "minItems": 2,
-          "prefixItems": [
-            {
-              "type": "integer"
-            },
-            {
-              "type": "integer"
-            }
-          ],
-          "title": "Cells",
           "type": "array"
         },
         "inside": {
+          "items": {
+            "type": "number"
+          },
           "maxItems": 3,
           "minItems": 3,
-          "prefixItems": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "number"
-            },
-            {
-              "type": "number"
-            }
-          ],
-          "title": "Inside",
           "type": "array"
         },
         "outside": {
+          "items": {
+            "type": "number"
+          },
           "maxItems": 3,
           "minItems": 3,
-          "prefixItems": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "number"
-            },
-            {
-              "type": "number"
-            }
-          ],
-          "title": "Outside",
           "type": "array"
         },
         "limitKg": {
-          "title": "Limitkg",
           "type": "number"
         },
         "netKg": {
-          "title": "Netkg",
           "type": "number"
         },
         "contents": {
           "items": {
             "$ref": "#/$defs/Content"
           },
-          "title": "Contents",
           "type": "array"
         },
         "pieces": {
           "items": {
             "$ref": "#/$defs/Piece"
           },
-          "title": "Pieces",
           "type": "array"
         },
         "pickList": {
           "items": {
             "$ref": "#/$defs/Pick"
           },
-          "title": "Picklist",
           "type": "array"
         },
         "loose": {
           "items": {
             "type": "string"
           },
-          "title": "Loose",
           "type": "array"
         },
         "unheld": {
           "items": {
             "type": "string"
           },
-          "title": "Unheld",
           "type": "array"
         },
         "warnings": {
           "items": {
             "type": "string"
           },
-          "title": "Warnings",
           "type": "array"
         }
       },
@@ -143,11 +108,9 @@
       "additionalProperties": false,
       "properties": {
         "n": {
-          "title": "N",
           "type": "integer"
         },
         "name": {
-          "title": "Name",
           "type": "string"
         },
         "result": {
@@ -157,11 +120,9 @@
             "fail",
             "skipped"
           ],
-          "title": "Result",
           "type": "string"
         },
         "reason": {
-          "title": "Reason",
           "type": "string"
         }
       },
@@ -178,11 +139,9 @@
       "additionalProperties": false,
       "properties": {
         "partNumber": {
-          "title": "Partnumber",
           "type": "string"
         },
         "count": {
-          "title": "Count",
           "type": "integer"
         },
         "turn": {
@@ -190,7 +149,6 @@
             0,
             90
           ],
-          "title": "Turn",
           "type": "integer"
         },
         "side": {
@@ -205,15 +163,18 @@
             {
               "type": "null"
             }
-          ],
-          "title": "Side"
+          ]
+        },
+        "layer": {
+          "type": "integer"
         }
       },
       "required": [
         "partNumber",
         "count",
         "turn",
-        "side"
+        "side",
+        "layer"
       ],
       "title": "Content",
       "type": "object"
@@ -226,22 +187,18 @@
             "top",
             "bottom"
           ],
-          "title": "Edge",
           "type": "string"
         },
         "wide": {
-          "title": "Wide",
           "type": "number"
         },
         "deep": {
-          "title": "Deep",
           "type": "number"
         },
         "at": {
           "items": {
             "type": "number"
           },
-          "title": "At",
           "type": "array"
         }
       },
@@ -258,15 +215,12 @@
       "additionalProperties": false,
       "properties": {
         "name": {
-          "title": "Name",
           "type": "string"
         },
         "how": {
-          "title": "How",
           "type": "string"
         },
         "reason": {
-          "title": "Reason",
           "type": "string"
         }
       },
@@ -282,7 +236,18 @@
       "additionalProperties": false,
       "properties": {
         "piece": {
-          "title": "Piece",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "slide",
+            "deck",
+            "cradle",
+            "holddown",
+            "bar",
+            "wedges",
+            "packing"
+          ],
           "type": "string"
         },
         "thicknessIn": {
@@ -293,17 +258,25 @@
             {
               "type": "null"
             }
-          ],
-          "title": "Thicknessin"
+          ]
+        },
+        "sizeMm": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
         },
         "count": {
-          "title": "Count",
           "type": "integer"
         }
       },
       "required": [
         "piece",
+        "kind",
         "thicknessIn",
+        "sizeMm",
         "count"
       ],
       "title": "Pick",
@@ -317,55 +290,35 @@
           "enum": [
             "part",
             "slide",
+            "deck",
             "cradle",
             "holddown",
             "bar",
             "wedges",
             "packing"
           ],
-          "title": "Kind",
           "type": "string"
         },
         "piece": {
-          "title": "Piece",
           "type": "string"
         },
         "label": {
-          "title": "Label",
           "type": "string"
         },
         "at": {
+          "items": {
+            "type": "number"
+          },
           "maxItems": 3,
           "minItems": 3,
-          "prefixItems": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "number"
-            },
-            {
-              "type": "number"
-            }
-          ],
-          "title": "At",
           "type": "array"
         },
         "size": {
+          "items": {
+            "type": "number"
+          },
           "maxItems": 3,
           "minItems": 3,
-          "prefixItems": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "number"
-            },
-            {
-              "type": "number"
-            }
-          ],
-          "title": "Size",
           "type": "array"
         },
         "groove": {
@@ -377,8 +330,7 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Groove"
+          "default": null
         },
         "thicknessIn": {
           "anyOf": [
@@ -389,8 +341,7 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Thicknessin"
+          "default": null
         },
         "turn": {
           "anyOf": [
@@ -405,52 +356,39 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Turn"
+          "default": null
         },
         "bay": {
           "anyOf": [
             {
+              "items": {
+                "type": "number"
+              },
               "maxItems": 2,
               "minItems": 2,
-              "prefixItems": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "number"
-                }
-              ],
               "type": "array"
             },
             {
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Bay"
+          "default": null
         },
         "gaps": {
           "anyOf": [
             {
+              "items": {
+                "type": "number"
+              },
               "maxItems": 2,
               "minItems": 2,
-              "prefixItems": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "number"
-                }
-              ],
               "type": "array"
             },
             {
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Gaps"
+          "default": null
         },
         "body": {
           "anyOf": [
@@ -461,8 +399,7 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Body"
+          "default": null
         },
         "cuts": {
           "anyOf": [
@@ -481,64 +418,121 @@
         "piece",
         "label",
         "at",
-        "size"
+        "size",
+        "groove",
+        "thicknessIn",
+        "turn",
+        "bay",
+        "gaps",
+        "body",
+        "cuts"
       ],
       "title": "Piece",
+      "type": "object"
+    },
+    "Points": {
+      "additionalProperties": false,
+      "description": "What a plan scores on one rule of the priority list (planner.PRIORITIES).",
+      "properties": {
+        "rule": {
+          "type": "string"
+        },
+        "about": {
+          "type": "string"
+        },
+        "scale": {
+          "type": "string"
+        },
+        "measure": {
+          "type": "number"
+        },
+        "shown": {
+          "type": "string"
+        },
+        "rating": {
+          "maximum": 5,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "weight": {
+          "type": "integer"
+        },
+        "points": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "rule",
+        "about",
+        "scale",
+        "measure",
+        "shown",
+        "rating",
+        "weight",
+        "points"
+      ],
+      "title": "Points",
       "type": "object"
     },
     "Strategy": {
       "additionalProperties": false,
       "properties": {
         "rank": {
-          "title": "Rank",
           "type": "integer"
         },
         "name": {
-          "title": "Name",
           "type": "string"
         },
         "how": {
-          "title": "How",
           "type": "string"
         },
         "boxes": {
           "items": {
             "$ref": "#/$defs/Box"
           },
-          "title": "Boxes",
           "type": "array"
         },
         "boxCount": {
-          "title": "Boxcount",
           "type": "integer"
         },
         "netKg": {
-          "title": "Netkg",
           "type": "number"
         },
         "volumeM3": {
-          "title": "Volumem3",
           "type": "number"
         },
         "pickList": {
           "items": {
             "$ref": "#/$defs/Pick"
           },
-          "title": "Picklist",
           "type": "array"
         },
         "checks": {
           "items": {
             "$ref": "#/$defs/Check"
           },
-          "title": "Checks",
           "type": "array"
         },
         "warnings": {
           "items": {
             "type": "string"
           },
-          "title": "Warnings",
+          "type": "array"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scoring": {
+          "items": {
+            "$ref": "#/$defs/Points"
+          },
           "type": "array"
         }
       },
@@ -552,7 +546,9 @@
         "volumeM3",
         "pickList",
         "checks",
-        "warnings"
+        "warnings",
+        "score",
+        "scoring"
       ],
       "title": "Strategy",
       "type": "object"
@@ -563,12 +559,10 @@
   "properties": {
     "schema": {
       "const": "plan",
-      "title": "Schema",
       "type": "string"
     },
     "schemaVersion": {
-      "const": "1.0.0",
-      "title": "Schemaversion",
+      "const": "1.1.0",
       "type": "string"
     },
     "outcome": {
@@ -579,40 +573,33 @@
         "custom_crate",
         "over_limit"
       ],
-      "title": "Outcome",
       "type": "string"
     },
     "summary": {
-      "title": "Summary",
       "type": "string"
     },
     "checks": {
       "items": {
         "$ref": "#/$defs/Check"
       },
-      "title": "Checks",
       "type": "array"
     },
     "strategies": {
       "items": {
         "$ref": "#/$defs/Strategy"
       },
-      "title": "Strategies",
       "type": "array"
     },
     "dropped": {
       "items": {
         "$ref": "#/$defs/Dropped"
       },
-      "title": "Dropped",
       "type": "array"
     },
     "tried": {
-      "title": "Tried",
       "type": "integer"
     },
     "found": {
-      "title": "Found",
       "type": "integer"
     }
   },
