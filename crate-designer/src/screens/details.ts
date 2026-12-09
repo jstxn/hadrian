@@ -28,12 +28,13 @@ export const partFacts = (part: Order['parts'][0] | undefined): Parameters<typeo
 /** A square of one colour beside a line of the figures: a layer's colour in the 3D view, or its part of the bar above it. */
 const swatch = (color: string) => h('i', { class: 'swatch', style: `background: ${color}`, 'aria-hidden': 'true' });
 
-/** The pieces that go in with the parts, as the shop cuts and packs them: each code in each size, how many, and what is cut into it. */
+/** The pieces that go in with the parts, as the shop cuts and packs them: each part number in each size, with its code, how many, and what is cut into it. */
 const picks = (title: string, list: Pick[], boxes: Box[]) => h('div', { class: 'pieces' },
   h('p', { class: 'kicker' }, `${title} · ${list.reduce((n, pick) => n + pick.count, 0)}`),
-  h('table', {}, h('thead', {}, tr('th', 'Code', 'Size, mm', 'Qty')), h('tbody', {}, ...list.map((pick) => {
+  h('table', {}, h('thead', {}, tr('th', 'Part no.', 'Size, mm', 'Qty')), h('tbody', {}, ...list.map((pick) => {
     const cut = new Set(boxes.flatMap((box) => box.pieces.filter((p) => p.piece === pick.piece).flatMap((p) => traits(p, box.pieces).map(([label]) => label))));
-    const row = tr('td', h('span', {}, h('b', {}, pick.piece), h('small', {}, [KINDS[pick.kind], pick.thicknessIn != null && `${pick.thicknessIn} in`,
+    const unlisted = pick.partNumber === null;
+    const row = tr('td', h('span', {}, h('b', {}, pick.partNumber ?? pick.piece, unlisted && ' ▲'), h('small', {}, [unlisted ? 'not in the catalog' : pick.kind !== 'packing' && pick.piece, KINDS[pick.kind], pick.thicknessIn != null && `${pick.thicknessIn} in`,
       cut.has('Notched') && 'half-lap notched where slides cross', cut.has('V cuts') && 'V cut'].filter(Boolean).join(', '))),
     dims(pick.sizeMm), String(pick.count));
     row.dataset.piece = pick.piece; // lit while the pointer is on one of these in the 3D view
