@@ -1,7 +1,7 @@
 [project]
 name = "pipeline"
 version = "0"
-description = "Customer package in, pack plan out. Step 1: read the package."
+description = "The crate planner service: an order or the customer's files in, ranked crate plans out."
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.165.2",
