@@ -22,7 +22,7 @@ Customer package in, pack plan out.
 - `schema.py`: the order the service takes and the plan it gives back, declared once. Anything else in an order is refused,
   and every answer is checked against it on the way out. `uv run python schema.py` writes them to `../docs/schema/`, and the stock to `../docs/catalog.json`,
   and the page's types are generated from those (`npm run types`, which `npm run build` runs).
-- `app.py`: the web service around the planner. Each order is a job, and a pool of workers tries its candidate strategies.
+- `app.py`: the web service around the planner. Each order is a job, and a pool of workers tries its candidate strategies. Once the page is built (`npm run build`), it serves that too, beside `/api`: the Docker image runs it this way.
 - `tests/`: a test file for each of the above.
 
 ## Run the web app

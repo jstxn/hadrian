@@ -1,0 +1,10 @@
+# Only what the image is built from; never a machine's own installs or builds (a Mac's node_modules would not run in Linux).
+*
+!crate-designer
+!docs/schema
+!pipeline
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/.ruff_cache

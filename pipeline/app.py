@@ -19,6 +19,7 @@ from multiprocessing import get_context
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi.staticfiles import StaticFiles
 
 import import_parts
 from planner.checks import evaluate, order_checks
@@ -159,3 +160,8 @@ def job(job_id: str):
         if job_id not in JOBS:
             raise HTTPException(404, f"No job {job_id}.")
         return dict(JOBS[job_id])
+
+
+PAGE = Path(__file__).parent.parent / "crate-designer" / "dist"
+if PAGE.is_dir():  # the built page (npm run build), served beside /api so one server will do: the Docker image runs it this way
+    app.mount("/", StaticFiles(directory=PAGE, html=True), name="page")

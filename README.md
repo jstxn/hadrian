@@ -14,14 +14,25 @@ full-size video, `docs/demo/crate-3d-demo.mp4`.
 
 ## Run it
 
-Two terminals, from the repo root. Needs Python 3.11+ with uv, and Node.
+With Docker (Docker Desktop on a Mac is fine), from the repo root:
+
+```
+docker compose up --build
+```
+
+Open http://localhost:8000/ once it says `Uvicorn running`. The first build takes a minute or so; Ctrl-C stops it.
+
+Or without Docker, in two terminals from the repo root, with Python 3.11+ and uv, and Node 20.19+ or 22.12+:
 
 ```
 cd pipeline && uv run uvicorn app:app --port 8000
 cd crate-designer && npm install && npm run dev
 ```
 
-Open http://localhost:5173/ and drop in everything in `docs/brief/Sample Parts/`, or pick a sample order.
+and open http://localhost:5173/.
+
+Either way, drop in everything in `docs/brief/Sample Parts/` and say how many of each part you are shipping, or pick a
+sample order.
 
 ## Check it
 
